@@ -1,0 +1,32 @@
+{
+  "projectName": "REPLACE_WITH_PROJECT_NAME",
+  "server": {
+    "root": "REPLACE_WITH_SERVER_ROOT",
+    "graphqlModules": "src/graphql",
+    "migrations": "database/migrations",
+    "models": "src/models",
+    "typeDefs": "src/graphql/typeDefs.mts",
+    "resolvers": "src/graphql/resolvers.mts",
+    "processName": "REPLACE_WITH_SERVER_DIR_NAME"
+  },
+  "client": {
+    "root": "REPLACE_WITH_CLIENT_ROOT",
+    "apiFolder": "src/API",
+    "components": "src/views",
+    "generated": "src/generated"
+  },
+  "database": {
+    "name": "${DB_NAME}",
+    "user": "${DB_USER}",
+    "adapter": "postgres-app"
+  },
+  "figma": {
+    "apiToken": "REPLACE_WITH_YOUR_FIGMA_TOKEN",
+    "defaultFileKey": ""
+  },
+  "patterns": {
+    "serverGraphql": "src/graphql",
+    "clientViews": "src/views",
+    "analyzeOnStart": true
+  }
+}

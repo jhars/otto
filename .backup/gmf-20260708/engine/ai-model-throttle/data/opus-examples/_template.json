@@ -1,0 +1,24 @@
+{
+  "id": "opus-YYYYMMDD-NNN",
+  "timestamp": "2025-01-14T00:00:00Z",
+  "task_type": "category from task-categories.json",
+  "description": "Brief description of the task",
+  "original_prompt": "The actual prompt given to Claude",
+  "prompt_summary": "Condensed version for pattern matching",
+  "complexity_indicators": {
+    "files_involved": 0,
+    "architectural_decision": true,
+    "cross_module_impact": true,
+    "requires_context_understanding": true,
+    "ambiguous_requirements": false,
+    "novel_problem": false
+  },
+  "signals_detected": [
+    "List of keywords or patterns that indicated Opus"
+  ],
+  "outcome": {
+    "success": true,
+    "notes": "How well did Opus handle this task?"
+  },
+  "why_opus": "Explanation of why this task required Opus capabilities"
+}

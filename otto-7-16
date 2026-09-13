@@ -1,0 +1,109 @@
+---
+name: otto stack auto-detect
+overview: "Add per-role tech-stack auto-detection to otto: inspect the client/server/webApps folders, match against branch signatures, and generate/refresh otto.config.json (activeBranch + roles + per-role detected stacks) both automatically on engine boot and via an explicit otto-detect command."
+todos:
+  - id: signatures
+    content: Add per-role `detect` signature blocks to otto-gmf and otto-xpang branch.config.json
+    status: pending
+  - id: detect-module
+    content: Build root/engine/src/config/detectStack.js (findAppDir, readSignals, scoreBranchRole, detectProject) + CLI mode
+    status: pending
+  - id: write-module
+    content: Build root/engine/src/config/writeConfig.js (composeConfig, writeConfigFile with merge/force)
+    status: pending
+  - id: loadconfig
+    content: "Wire detection into loadConfig.js: boot auto-detect writes config when missing/unset; expose detected + roleBranches"
+    status: pending
+  - id: tools-command
+    content: Add otto_detect_stack + otto_write_config MCP tools, extend otto_describe_stack, register otto-detect command + marquee md
+    status: pending
+  - id: install
+    content: Update otto-install.sh to auto-detect+scaffold config when missing (--no-detect); make detectStack CLI-runnable
+    status: pending
+  - id: docs
+    content: Add OTTO_STACK_DETECTION.md; update OTTO_BRANCH_PROTOCOL.md and README quick start
+    status: pending
+  - id: validate
+    content: Validate with GMF, XPANG, mixed, and merge-precedence scratch fixtures; re-check engine boot + describe_stack
+    status: pending
+isProject: false
+---
+
+# Otto Stack Auto-Detection
+
+Adds the KEY feature: otto reads the app folders dropped into the role slots (`client/`, `server/`, `webApps/`), detects the tech stack per role, and writes `otto.config.json`. All work stays inside `/Users/newmac/dev/otto`.
+
+## Assumptions (interrupted questions - correct me if wrong)
+- Composition = HYBRID: detection records a per-role detected stack AND resolves one primary `activeBranch`. Groundwork is laid for true per-role adapters, but the engine still loads one adapter now.
+- Trigger = BOTH: auto-detect on engine boot when `otto.config.json` is missing or `roles`/`activeBranch` are unset (writes the file), plus an explicit `otto-detect` command/tool to re-scan.
+
+## How detection works
+
+```mermaid
+flowchart TD
+    Boot["engine boot / otto-detect"] --> Scan["scan role slots: client/ server/ webApps/"]
+    Scan --> Find["find app dir per slot (package.json / angular.json / marker)"]
+    Find --> Score["score each app vs branch role-signatures"]
+    Score --> Resolve["per-role tech + branch; pick primary activeBranch"]
+    Resolve --> Write["write/refresh otto.config.json (roles, activeBranch, detected, roleBranches)"]
+    Write --> Load["loadConfig uses result"]
+```
+
+## 1. Branch detection signatures (data)
+Add a `detect` block to each `branch.config.json` so signatures live with the branch (no engine changes to add a stack later).
+- [branches/otto-gmf/branch.config.json](/Users/newmac/dev/otto/branches/otto-gmf/branch.config.json): per-role signatures, e.g.
+  - `server`: deps match `@apollo/server|apollo-server`, `graphql`, `sequelize`; files `src/graphql`, `database/migrations` -> `node-apollo-graphql` + `postgres-sequelize`
+  - `client`: deps `react-native`, `expo` -> `react-native-expo`
+  - `webApps`: deps `react` + `vite` -> `react-vite`
+- [branches/otto-xpang/branch.config.json](/Users/newmac/dev/otto/branches/otto-xpang/branch.config.json):
+  - `webApps`: file `angular.json` or dep `@angular/core` -> `angular`
+  - `client`/`server`/`database`: no signature (stays "not-yet-mapped")
+
+Signature shape per role: `{ files: [...], deps: [...], anyOf: true/false, tech: "<label>" }`.
+
+## 2. Detection engine (new module)
+New `root/engine/src/config/detectStack.js`:
+- `findAppDir(roleDir)` - locate the app inside a slot (nearest `package.json`/`angular.json`; supports one app per slot now, returns first match).
+- `readSignals(appDir)` - collect `{ files:Set, deps:Set }` from `package.json` (deps+devDeps) and marker files.
+- `scoreBranchRole(signals, sig)` - numeric score + matched-evidence list.
+- `detectProject(repoRoot, roleCfg, branchConfigs)` -> `{ roles: { client:{tech,branch,confidence,evidence}, server:{...}, webApps:{...} }, activeBranch, roleBranches, ambiguous:[] }`. Loads all `branches/*/branch.config.json` to compare.
+- Primary `activeBranch` = branch covering the most roles (tie -> most CRITICAL/highest score; record ties in `ambiguous`).
+
+## 3. Config writer (new module)
+New `root/engine/src/config/writeConfig.js`:
+- `composeConfig(detection, repoRoot)` -> object with `projectName`, `activeBranch`, `roleBranches`, resolved `roles` (slot/appDir paths), `detected` (provenance: tech + evidence + confidence + timestamp), `_detector: "otto-auto-detect"`.
+- `writeConfigFile(repoRoot, cfg, { merge })` - merge with any existing user-set fields (never clobber a user-declared `activeBranch`/`roles`; only fill gaps unless `--force`).
+
+## 4. Wire into loadConfig (boot auto-detect)
+Edit [root/engine/src/config/loadConfig.js](/Users/newmac/dev/otto/root/engine/src/config/loadConfig.js):
+- Replace the coarse `autoDetectBranch()` with a call into `detectStack.detectProject`.
+- In `loadConfig`, when no config file exists OR `activeBranch`/`roles` are unset: run detection, `writeConfigFile(..., { merge:true })`, then continue with the resulting values. Set `branchSource: 'autodetect'`.
+- Add `detected` and `roleBranches` to the returned config object (consumed by `otto_describe_stack`).
+
+## 5. New MCP tools + command
+- Tools in [root/engine/src/tools/index.js](/Users/newmac/dev/otto/root/engine/src/tools/index.js):
+  - `otto_detect_stack` (dry-run): returns the detection report without writing.
+  - `otto_write_config` (`{ force? }`): runs detection and writes/refreshes `otto.config.json`; returns the diff.
+- Extend `otto_describe_stack` output to include `detected` + `roleBranches`.
+- Registry: add `otto-detect` to [root/docs/OTTO_COMMAND_REGISTRY.json](/Users/newmac/dev/otto/root/docs/OTTO_COMMAND_REGISTRY.json) (category `system`, drivesTools `otto_detect_stack`,`otto_write_config`) and a marquee `root/commands/otto-detect.md`.
+
+## 6. Install-time detection
+Edit [tools/otto-install.sh](/Users/newmac/dev/otto/tools/otto-install.sh):
+- If the target repo has no `otto.config.json`, run detection first (`node root/engine/src/config/detectStack.js <repo>`) to scaffold it, print the report, then resolve/install commands for the detected `activeBranch`.
+- Add a `--no-detect` flag to skip.
+- Make `detectStack.js` runnable as a CLI (prints JSON report; `--write` to persist).
+
+## 7. Docs
+- New `root/docs/OTTO_STACK_DETECTION.md`: how signatures, scoring, config-writing, and merge/precedence work; how to add signatures to a new branch (link from [OTTO_BRANCH_PROTOCOL.md](/Users/newmac/dev/otto/root/docs/OTTO_BRANCH_PROTOCOL.md)).
+- Update [README.md](/Users/newmac/dev/otto/README.md) Quick start: "drop apps into client/ server/ webApps/, run otto-install (auto-detects and writes otto.config.json)."
+
+## 8. Validation (scratch repos under otto/.scratch, deleted after)
+- GMF fixture: `client/` (react-native+expo pkg), `server/` (apollo+sequelize pkg) -> expect `activeBranch: otto-gmf`, correct per-role tech, config written.
+- XPANG fixture: `webApps/` with `angular.json` -> expect `otto-xpang`, `webApps: angular`, server/client "not-yet-mapped".
+- Mixed fixture: RN `client/` + Angular `webApps/` -> `roleBranches { client: otto-gmf, webApps: otto-xpang }`, primary `activeBranch` = best match, `ambiguous` noted.
+- Merge test: pre-existing user `activeBranch` is preserved (not overwritten).
+- Re-run engine stdio boot for a detected repo; confirm `otto_describe_stack` shows `detected`.
+
+## Out of scope (note for later)
+- Full per-role adapter loading (engine loading a different adapter per role at generate time) is prepared via `roleBranches` but not implemented here; can be a Phase 2 if you choose the per-role option.
+- Multiple apps within a single slot (monorepo of clients) - detect first app now; multi-app support later.

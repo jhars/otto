@@ -1,0 +1,629 @@
+{
+  "_meta": {
+    "description": "Single source of truth for all GMF commands. Used to sync commands across Cursor, Claude, and documentation.",
+    "lastUpdated": "2026-02-05",
+    "version": "2.0.0",
+    "rootMemoryId": "12762002",
+    "syncTargets": {
+      "cursorCommands": "../../.cursor/commands/",
+      "claudeSkill": "../../.claude/skills/gmf/command-docs.md",
+      "gmfExtension": "./commands/"
+    }
+  },
+
+  "categories": {
+    "planning": {
+      "name": "Planning & Architecture",
+      "icon": "🎯",
+      "description": "Commands for planning and architectural decisions"
+    },
+    "fullstack": {
+      "name": "Full-Stack Development",
+      "icon": "🔨",
+      "description": "Commands for cross-layer feature development"
+    },
+    "server": {
+      "name": "Server-Side Development",
+      "icon": "🖥️",
+      "description": "Commands for GraphQL server and database work"
+    },
+    "client": {
+      "name": "Client-Side Development",
+      "icon": "📱",
+      "description": "Commands for React Native mobile app development"
+    },
+    "webApp": {
+      "name": "WebApp Development",
+      "icon": "🌐",
+      "description": "Commands for web applications in /webApps"
+    },
+    "debugging": {
+      "name": "Debugging & Troubleshooting",
+      "icon": "🐛",
+      "description": "Commands for diagnosing and fixing issues"
+    },
+    "design": {
+      "name": "Design Integration",
+      "icon": "🎨",
+      "description": "Commands for Figma and design workflows"
+    },
+    "database": {
+      "name": "Database & Migrations",
+      "icon": "🗄️",
+      "description": "Commands for database schema and data management"
+    },
+    "system": {
+      "name": "System & Tooling",
+      "icon": "🛠️",
+      "description": "Commands for GMF tooling and infrastructure"
+    },
+    "utility": {
+      "name": "Utilities",
+      "icon": "📊",
+      "description": "Utility commands and helpers"
+    }
+  },
+
+  "commands": [
+    {
+      "name": "/gmf-plan",
+      "category": "planning",
+      "memoryId": "12229910",
+      "description": "Enter plan mode - analyze requests, outline changes across all layers, present structured plan without executing",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md"
+        ],
+        "high": [
+          "<server-root>/README.md",
+          "<client-root>/README.md",
+          "resources/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-context",
+      "category": "planning",
+      "memoryId": "12762005",
+      "description": "Display documentation inventory and show which docs are relevant for each command",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CONTEXT_INDEX.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-save-plan",
+      "category": "planning",
+      "memoryId": null,
+      "description": "Save the current build plan to resources/active-build-plans",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "resources/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-build-plan",
+      "category": "planning",
+      "memoryId": null,
+      "description": "Execute a saved build plan from resources/active-build-plans/. Reads the plan file, runs the implementation, then offers to archive the completed plan.",
+      "hasCommandFile": true,
+      "acceptsArgument": true,
+      "argumentDescription": "filename or description to match against active build plans",
+      "docs": {
+        "critical": ["resources/active-build-plans/README.md"],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "resources/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-fullstack",
+      "category": "fullstack",
+      "memoryId": null,
+      "description": "Build or update a full-stack data-pipeline feature (server resolver + client hook)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"
+        ],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_STACK_EXAMPLE.md",
+          "<server-root>/README.md",
+          "<client-root>/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-fullstack-chore",
+      "category": "fullstack",
+      "memoryId": "12860449",
+      "description": "Minor cross-layer changes that need fullstack context but aren't data-pipeline work",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+        ],
+        "high": ["<server-root>/README.md", "<client-root>/README.md"]
+      }
+    },
+    {
+      "name": "/gmf-server-new",
+      "category": "server",
+      "memoryId": "12762689",
+      "description": "Create NEW server-side code (database tables, models, GraphQL types/resolvers)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
+          "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
+          "resources/gql-mcp-fullstack-code-designer/README.md"
+        ],
+        "high": [
+          "<server-root>/README.md",
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-server-update",
+      "category": "server",
+      "memoryId": "12762696",
+      "description": "Update EXISTING server code in <server-root>",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
+          "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
+          "<server-root>/README.md"
+        ],
+        "high": [
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
+          "resources/gql-mcp-fullstack-code-designer/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-server",
+      "category": "server",
+      "memoryId": null,
+      "description": "Reference to the main GMF app on the server (<server-root>) - orients to server context for general server work",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": ["<server-root>/README.md"],
+        "high": [
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
+          "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
+          "resources/gql-mcp-fullstack-code-designer/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-staging",
+      "category": "system",
+      "memoryId": null,
+      "description": "Reference to the staging instance of the application (AWS or other cloud host for hosting the staging server)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": ["<server-root>/README.md"],
+        "high": [
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
+          "webApps/<webapp-name>/POPULATE-STATS-STEPS.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-devOps",
+      "category": "system",
+      "memoryId": null,
+      "description": "Deploy mobile clients (iOS/Android), server, or webApps to app stores or hosting environments",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": ["<client-root>/README.md"],
+        "high": [
+          "<server-root>/README.md",
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-client-new",
+      "category": "client",
+      "memoryId": "12762683",
+      "description": "Create NEW client-side code (React Native components, screens, hooks, features)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "resources/docs/FIGMA_EXPORT_LEARNINGS.md"
+        ],
+        "high": [
+          "resources/docs/CLIENT_STYLE_RULES_TABLE.md",
+          "<client-root>/README.md",
+          "UIDesign/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-client-ui-update",
+      "category": "client",
+      "memoryId": "12762694",
+      "description": "Update EXISTING client UI code in <client-root>",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": ["<client-root>/README.md"],
+        "high": [
+          "resources/docs/CLIENT_STYLE_RULES_TABLE.md",
+          "resources/docs/FIGMA_EXPORT_LEARNINGS.md",
+          "resources/gql-mcp-fullstack-code-designer/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-client-chore",
+      "category": "client",
+      "memoryId": null,
+      "description": "Perform client-side maintenance tasks (cleanup, refactoring, dependencies, organization)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "<client-root>/README.md",
+          "resources/docs/CLIENT_STYLE_RULES_TABLE.md",
+          "resources/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-webApp-createNewApplication",
+      "category": "webApp",
+      "memoryId": null,
+      "description": "Create a NEW web application in /webApps with project scaffolding, GraphQL codegen setup, and shared type integration",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FRAMEWORK_SPECS.md"
+        ],
+        "high": [
+          "resources/docs/CENTRALIZED_TYPE_SYSTEM.md",
+          "<server-root>/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-webApp-new-feature",
+      "category": "webApp",
+      "memoryId": null,
+      "description": "Create NEW feature code within an existing webApp (React components, pages, hooks, GraphQL queries)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md"
+        ],
+        "high": [
+          "resources/docs/CENTRALIZED_TYPE_SYSTEM.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-webApp-update-feature",
+      "category": "webApp",
+      "memoryId": null,
+      "description": "Update EXISTING feature code within a webApp",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md"
+        ],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-webApp",
+      "category": "webApp",
+      "memoryId": null,
+      "description": "General-purpose webApp work (maintenance, chores, organization, configuration)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md",
+          "resources/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-webApp-chore",
+      "category": "webApp",
+      "memoryId": null,
+      "description": "Perform webApp maintenance tasks (cleanup, refactoring, dependencies, organization) in /webApps",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md",
+          "resources/docs/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-debug-webApp",
+      "category": "webApp",
+      "memoryId": null,
+      "description": "Debug issues in webApp code using hypothesis workflow, browser dev tools, and GraphQL network tracing",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md"
+        ],
+        "high": ["resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"]
+      }
+    },
+    {
+      "name": "/gmf-debug",
+      "category": "debugging",
+      "memoryId": null,
+      "description": "Debug fullstack issues using hypothesis workflow and traceId correlation",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md"
+        ],
+        "high": [
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
+          "resources/gql-mcp-fullstack-code-designer/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-debug-client",
+      "category": "debugging",
+      "memoryId": null,
+      "description": "Debug client-side issues in React Native app",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "<client-root>/README.md",
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md"
+        ],
+        "high": ["resources/docs/CLIENT_STYLE_RULES_TABLE.md"]
+      }
+    },
+    {
+      "name": "/gmf-debug-server",
+      "category": "debugging",
+      "memoryId": null,
+      "description": "Debug server-side issues in GraphQL resolvers",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "<server-root>/README.md",
+          "resources/docs/REMOTE_LOGS_STRATEGY_JH.md"
+        ],
+        "high": ["resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"]
+      }
+    },
+    {
+      "name": "/gmf-design",
+      "category": "design",
+      "memoryId": null,
+      "description": "Figma design-to-code or code-to-design workflows",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/FIGMA_EXPORT_LEARNINGS.md",
+          "UIDesign/docs/README.md"
+        ],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "<client-root>/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-migrate-approve",
+      "category": "database",
+      "memoryId": "12229953",
+      "description": "Approve and run previously suggested database migration(s)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
+          "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+        ],
+        "high": []
+      }
+    },
+    {
+      "name": "/gmf-preflight-check",
+      "category": "database",
+      "memoryId": null,
+      "description": "Clean up development environment",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+        ],
+        "high": ["resources/docs/CLIENT_DATA_CLEANERS_JH.md"]
+      }
+    },
+    {
+      "name": "/gmf-seed-data",
+      "category": "database",
+      "memoryId": "13023395",
+      "description": "Create scripts to seed the database with test data for specific application states",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": ["resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-tooling",
+      "category": "system",
+      "memoryId": "12761874",
+      "description": "Meta-level work on the GMF tool system itself (not the app)",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+        ],
+        "high": ["resources/docs/REMOTE_LOGS_STRATEGY_JH.md"]
+      }
+    },
+    {
+      "name": "/gmf-KB",
+      "category": "system",
+      "memoryId": null,
+      "description": "Add or update universal GMF Knowledge Base (GMFKB) documentation in docs/kb/",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/kb/README.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CONTEXT_INDEX.md"
+        ],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/README.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-sync",
+      "category": "system",
+      "memoryId": null,
+      "description": "Sync GMF commands across Cursor, local Claude, and other agents using the GMF extension",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FRAMEWORK_SPECS.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-inprocess",
+      "category": "system",
+      "memoryId": "12928724",
+      "description": "Inject new context into a current or recent process that changes how the work should be done",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": []
+      },
+      "note": "Docs loaded dynamically based on current task"
+    },
+    {
+      "name": "/gmf-general",
+      "category": "system",
+      "memoryId": null,
+      "description": "General GMF assistance - routes to appropriate command based on task",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CONTEXT_INDEX.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-new",
+      "category": "fullstack",
+      "memoryId": null,
+      "description": "Create a new feature - alias for gmf-fullstack with new feature focus",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"
+        ],
+        "high": ["resources/gql-mcp-fullstack-code-designer/README.md"]
+      }
+    },
+    {
+      "name": "/gmf-update",
+      "category": "fullstack",
+      "memoryId": null,
+      "description": "Update an existing feature - alias for gmf-fullstack with update focus",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md"
+        ],
+        "high": ["resources/gql-mcp-fullstack-code-designer/README.md"]
+      }
+    },
+    {
+      "name": "/gmf-chore",
+      "category": "fullstack",
+      "memoryId": null,
+      "description": "Maintenance and cleanup tasks",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [],
+        "high": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+        ]
+      }
+    },
+    {
+      "name": "/gmf-reorganize",
+      "category": "system",
+      "memoryId": null,
+      "description": "Reorganize code structure and file organization",
+      "hasCommandFile": true,
+      "docs": {
+        "critical": [
+          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FILE_REORGANIZATION.md"
+        ],
+        "high": []
+      }
+    },
+    {
+      "name": "/throttle-example",
+      "category": "utility",
+      "memoryId": null,
+      "description": "Capture a throttle training example - indicate which model tier handled a task and the outcome for model selector learning",
+      "hasCommandFile": false,
+      "isUtilityCommand": true,
+      "dataRepository": "ai-model-throttle",
+      "docs": {
+        "critical": [],
+        "high": []
+      }
+    }
+  ],
+
+  "_instructions": "To update commands:\n1. Edit this registry file\n2. Run: bash resources/gql-mcp-fullstack-code-designer/scripts/sync-commands.sh\n\nThe sync script will:\n- Update .cursor/commands/ with all command files\n- Regenerate .claude/skills/gmf/command-docs.md\n- Update GMF_COMMANDS.json for legacy compatibility"
+}

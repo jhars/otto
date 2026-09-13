@@ -1,0 +1,9 @@
+Add the following step to the gql-ai-generator:
+When starting a new feature (after initial description) can you ask me if you should create a new branch off of the 'main' branches of both the client and server git repositiories. If you we are on the main branch of each repository and the working history is clean, ask if you can go ahead and create aa new branch, then ask me for the name of the branches, which i will give you some string of up to chars which you will postfix with -server and -client on the server and client apps respectively. 
+
+
+Rename the extension to: gql-mcp-fullstack-code-designer
+
+
+
+is it possible to reverse engineer designs from components, which have already been built, create Figma screen/component Designs from the actual React Native code for the Screen/Components from client/laxfan/src/views/* -- if we can do this i would like to do it at the gql-ai-generator extension level, with maybe one config file and one REDME.md file in the root of the client folder under a new sub-folder named 'figma', build that and lets see if we need the 'figma' folder later to store assets, temporarily or otherwise.

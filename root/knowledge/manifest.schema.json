@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://otto.dev/knowledge/manifest.schema.json",
+  "title": "Otto Stack Manifest",
+  "description": "Normalized output of an external-build-environment probe (root/knowledge/probe/). A manifest is the ground-truth stack snapshot captured from a place the Mac host cannot fully read on its own - typically an app that lives on the host but builds/runs inside a VM (e.g. a Tauri app in a Parallels Windows guest). ingest.js folds a manifest into catalog.json (matching on `stackId`), so this is the machine-readable bridge between a running build environment and the knowledge repository.",
+  "type": "object",
+  "required": ["stackId", "generatedAt"],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": { "type": "string" },
+    "generatedAt": { "type": "string", "description": "ISO-8601 UTC timestamp when the probe ran." },
+    "stackId": { "type": "string", "description": "Catalog/detector stack id this manifest describes (e.g. 'tauri'). Must match a catalog entry's `id` for ingest to merge it." },
+    "role": { "type": "string", "enum": ["client", "server", "webApps", "database", "shared", "tooling", "infra"] },
+    "platform": { "type": ["string", "null"], "enum": ["desktop", "mobile", null] },
+    "source": {
+      "type": "object",
+      "description": "Where the probe ran and how it was reached.",
+      "additionalProperties": true,
+      "properties": {
+        "env": { "type": "string", "description": "'vm' | 'remote' | 'local' | 'container'." },
+        "access": { "type": "string", "description": "How the host obtained the manifest: 'shared' (the env dropped it into the host-readable shared folder; default) or 'ssh' (pulled from a remote/headless env)." },
+        "host": { "type": "string", "description": "Guest/host name or ssh alias." },
+        "os": { "type": ["string", "null"], "description": "OS string reported inside the environment." },
+        "appPath": { "type": "string", "description": "App directory as seen inside the environment." }
+      }
+    },
+    "app": {
+      "type": "object",
+      "description": "Identity of the probed app.",
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "identifier": { "type": ["string", "null"], "description": "Bundle/app identifier, e.g. tauri.conf.json identifier." }
+      }
+    },
+    "toolchain": {
+      "type": "array",
+      "description": "Build-environment tools that are NOT node packages (rustc, cargo, rustup, WebView2 runtime, MSVC, node, npm). These are the VM-only facts the host cannot derive.",
+      "items": { "$ref": "#/definitions/tool" }
+    },
+    "targets": {
+      "type": "array",
+      "description": "Installed build targets (e.g. 'x86_64-pc-windows-msvc').",
+      "items": { "type": "string" }
+    },
+    "packages": {
+      "type": "array",
+      "description": "Resolved packages/crates with exact versions (frontend package.json + Cargo.lock).",
+      "items": { "$ref": "#/definitions/pkg" }
+    },
+    "bundleTargets": {
+      "type": "array",
+      "description": "Configured installer targets from tauri.conf.json bundle.targets (e.g. 'msi', 'nsis').",
+      "items": { "type": "string" }
+    },
+    "bundles": {
+      "type": "array",
+      "description": "Actual build artifacts found on disk (the builds).",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "path": { "type": "string" },
+          "type": { "type": "string" },
+          "sizeBytes": { "type": "number" }
+        }
+      }
+    },
+    "configFiles": {
+      "type": "object",
+      "description": "Map of relevant config paths -> present(boolean), so we know what shaped the build.",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "capabilities": {
+      "type": "array",
+      "description": "Tauri v2 capability files (permission ACL granted to the frontend).",
+      "items": { "type": "string" }
+    },
+    "raw": {
+      "type": "object",
+      "description": "Verbatim diagnostic output kept for provenance (tauri info, cargo tree). Not parsed by ingest.",
+      "additionalProperties": true
+    }
+  },
+  "definitions": {
+    "tool": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "description": { "type": "string" }
+      }
+    },
+    "pkg": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": ["string", "null"] },
+        "source": { "type": "string", "description": "Where the version came from (package.json:dependencies, Cargo.lock, ...)." }
+      }
+    }
+  }
+}

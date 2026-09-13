@@ -1,0 +1,45 @@
+---
+description: Promote locally-learned stacks/practices into the canonical knowledge catalog and sync upstream
+---
+
+# otto-sync-kb
+
+**Active stack:** {{STACK_SUMMARY}}
+**Pattern:** {{PATTERN}}
+
+Otto learns while it works. New tech stacks and per-framework **practices**
+(`irTypeMap`, `layout`, `conventions`, `directives`, `mcpPrinciples`) are recorded
+**locally** in `root/knowledge/catalog.local.json` first. This command reconciles
+those local learnings with the canonical catalog and the remote **Otto Root Repo**.
+
+## When to run
+- After the synthesized adapter worked against a new stack and you refined its practices.
+- After you hand-added or edited an entry in `catalog.local.json`.
+- Before sharing/pushing otto so teammates get the learned stacks.
+
+## Steps
+1. **Status (safe, read-only).** Show what would be promoted:
+   ```bash
+   node tools/sync-kb.js
+   ```
+2. **Promote** local overlay → canonical `catalog.json`, regenerate the markdown
+   views, and clear the promoted entries from the overlay:
+   ```bash
+   node tools/sync-kb.js --promote
+   ```
+   (add `--keep-local` to leave the overlay intact)
+3. **Push upstream** to the remote Otto Root Repo (this is the only step that
+   touches git — run it only when you want to sync):
+   ```bash
+   node tools/sync-kb.js --push -m "kb: <what you learned>"
+   ```
+
+## What gets synced
+- `root/knowledge/catalog.json` — canonical inventory + practices (source of truth)
+- `root/knowledge/stacks/*.md`, `INDEX.md` — regenerated views
+- `root/knowledge/catalog.local.json` — cleared of promoted entries
+
+## Constraints
+Apply `root/docs/OTTO_CONSTRAINTS.md`. Never auto-commit or push without intent:
+`--push` is explicit. Keep detector `tech` ids, catalog `id`s, and practices keys
+aligned so the synthesized adapter keeps resolving them.

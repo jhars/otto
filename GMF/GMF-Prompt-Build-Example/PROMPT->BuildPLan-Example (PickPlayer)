@@ -1,0 +1,5 @@
+/gmf-fullstack  I need you to add a hook for the pick player mutation. import that pick player mutation to the Draft screen. Wire it up so that when we click on the yellow draft button on the player row That mutation is called with all the correct variables. And do a little extra thinking about the possible air cases and how this could break. Let's create a plan first.
+
+You should also know. that that pick player mutation as you'll be able to see in the resolver function triggers a subscription update for the live active draft ich will trigger a UI update on the client. Which needs to trigger which I think it's already hooked up to do a refetch of the available player pool for draft.
+
+{SAVED BUILD PLAN}

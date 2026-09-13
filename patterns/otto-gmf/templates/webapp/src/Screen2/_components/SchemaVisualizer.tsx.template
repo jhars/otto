@@ -1,0 +1,401 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+
+// Schema data - This should be customized per app based on what's in queries.ts
+// The create-webapp script can generate this from the app's actual schema
+const SCHEMA_DATA = {
+  queries: [
+    {
+      name: 'healthCheck',
+      description: 'Verify GraphQL connection',
+      returnType: 'String',
+      args: [],
+    },
+  ],
+  mutations: [],
+  types: [
+    {
+      name: 'Query',
+      kind: 'ROOT',
+      description: 'Root query type',
+      fields: [
+        { name: 'healthCheck', type: 'String', description: 'Connection test' },
+      ],
+    },
+  ],
+};
+
+type TabType = 'queries' | 'mutations' | 'types';
+
+interface Arg {
+  name: string;
+  type: string;
+}
+
+interface Field {
+  name: string;
+  type: string;
+  description?: string;
+}
+
+interface Operation {
+  name: string;
+  description: string;
+  returnType: string;
+  args: Arg[];
+}
+
+interface TypeDef {
+  name: string;
+  kind: string;
+  description?: string;
+  fields: Field[];
+}
+
+interface SchemaData {
+  queries: Operation[];
+  mutations: Operation[];
+  types: TypeDef[];
+}
+
+interface SchemaVisualizerProps {
+  schemaData?: SchemaData;
+}
+
+export function SchemaVisualizer({ schemaData = SCHEMA_DATA }: SchemaVisualizerProps) {
+  const [expandedItem, setExpandedItem] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('queries');
+
+  const toggleExpand = (name: string) => {
+    setExpandedItem(expandedItem === name ? null : name);
+  };
+
+  const renderOperations = (operations: Operation[], type: 'Q' | 'M') => {
+    if (operations.length === 0) {
+      return (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyText}>
+            No {type === 'Q' ? 'queries' : 'mutations'} defined
+          </Text>
+          <Text style={styles.emptyHint}>Add operations to src/API/queries.ts</Text>
+        </View>
+      );
+    }
+
+    return operations.map((op) => (
+      <TouchableOpacity
+        key={op.name}
+        style={[styles.card, type === 'Q' ? styles.queryCard : styles.mutationCard]}
+        onPress={() => toggleExpand(op.name)}
+      >
+        <View style={styles.cardHeader}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.badge, type === 'Q' ? styles.queryBadge : styles.mutationBadge]}>
+              {type}
+            </Text>
+            <Text style={styles.itemName}>{op.name}</Text>
+          </View>
+          <Text style={styles.returnType}>{op.returnType}</Text>
+        </View>
+
+        {expandedItem === op.name && (
+          <View style={styles.details}>
+            <Text style={styles.description}>{op.description}</Text>
+            {op.args.length > 0 && (
+              <View style={styles.fieldsSection}>
+                <Text style={styles.sectionLabel}>ARGUMENTS</Text>
+                {op.args.map((arg, idx) => (
+                  <View key={idx} style={styles.fieldRow}>
+                    <Text style={styles.fieldName}>{arg.name}</Text>
+                    <Text style={styles.fieldType}>{arg.type}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        )}
+      </TouchableOpacity>
+    ));
+  };
+
+  const renderTypes = (types: TypeDef[]) => {
+    if (types.length === 0) {
+      return (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyText}>No types defined</Text>
+          <Text style={styles.emptyHint}>Run npm run codegen to generate types</Text>
+        </View>
+      );
+    }
+
+    return types.map((typeDef) => (
+      <TouchableOpacity
+        key={typeDef.name}
+        style={[styles.card, styles.typeCard]}
+        onPress={() => toggleExpand(`type-${typeDef.name}`)}
+      >
+        <View style={styles.cardHeader}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.badge, styles.typeBadge]}>{typeDef.kind.charAt(0)}</Text>
+            <Text style={styles.itemName}>{typeDef.name}</Text>
+          </View>
+          <Text style={styles.fieldCount}>{typeDef.fields.length} fields</Text>
+        </View>
+
+        {expandedItem === `type-${typeDef.name}` && (
+          <View style={styles.details}>
+            {typeDef.description && (
+              <Text style={styles.description}>{typeDef.description}</Text>
+            )}
+            <View style={styles.fieldsSection}>
+              <Text style={styles.sectionLabel}>FIELDS</Text>
+              {typeDef.fields.map((field, idx) => (
+                <View key={idx} style={styles.fieldRow}>
+                  <Text style={styles.fieldName}>{field.name}</Text>
+                  <Text style={styles.fieldType}>{field.type}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+      </TouchableOpacity>
+    ));
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.title}>GraphQL Schema</Text>
+        <Text style={styles.subtitle}>
+          {schemaData.queries.length} Queries | {schemaData.mutations.length} Mutations | {schemaData.types.length} Types
+        </Text>
+      </View>
+
+      {/* Tabs */}
+      <View style={styles.tabs}>
+        <TouchableOpacity
+          style={[styles.tab, activeTab === 'queries' && styles.tabActiveQuery]}
+          onPress={() => setActiveTab('queries')}
+        >
+          <Text style={[styles.tabText, activeTab === 'queries' && styles.tabTextActiveQuery]}>
+            Queries
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, activeTab === 'mutations' && styles.tabActiveMutation]}
+          onPress={() => setActiveTab('mutations')}
+        >
+          <Text style={[styles.tabText, activeTab === 'mutations' && styles.tabTextActiveMutation]}>
+            Mutations
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tab, activeTab === 'types' && styles.tabActiveType]}
+          onPress={() => setActiveTab('types')}
+        >
+          <Text style={[styles.tabText, activeTab === 'types' && styles.tabTextActiveType]}>
+            Types
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Content */}
+      <ScrollView style={styles.content}>
+        {activeTab === 'queries' && renderOperations(schemaData.queries, 'Q')}
+        {activeTab === 'mutations' && renderOperations(schemaData.mutations, 'M')}
+        {activeTab === 'types' && renderTypes(schemaData.types)}
+      </ScrollView>
+
+      {/* Footer */}
+      <View style={styles.footer}>
+        <Text style={styles.footerText}>Tap items to expand | Run codegen to sync</Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#1a1a2e',
+  },
+  header: {
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#2a2a4e',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: '#64748B',
+  },
+  tabs: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#2a2a4e',
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+  },
+  tabActiveQuery: {
+    borderBottomColor: '#4ade80',
+  },
+  tabActiveMutation: {
+    borderBottomColor: '#F59E0B',
+  },
+  tabActiveType: {
+    borderBottomColor: '#A78BFA',
+  },
+  tabText: {
+    fontSize: 14,
+    color: '#64748B',
+    fontWeight: '600',
+  },
+  tabTextActiveQuery: {
+    color: '#4ade80',
+  },
+  tabTextActiveMutation: {
+    color: '#F59E0B',
+  },
+  tabTextActiveType: {
+    color: '#A78BFA',
+  },
+  content: {
+    flex: 1,
+    padding: 16,
+  },
+  card: {
+    backgroundColor: '#16213e',
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+  },
+  queryCard: {
+    borderLeftColor: '#4ade80',
+  },
+  mutationCard: {
+    borderLeftColor: '#F59E0B',
+  },
+  typeCard: {
+    borderLeftColor: '#A78BFA',
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  badge: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
+    marginRight: 10,
+    overflow: 'hidden',
+  },
+  queryBadge: {
+    backgroundColor: '#4ade80',
+    color: '#1a1a2e',
+  },
+  mutationBadge: {
+    backgroundColor: '#F59E0B',
+    color: '#1a1a2e',
+  },
+  typeBadge: {
+    backgroundColor: '#A78BFA',
+    color: '#1a1a2e',
+  },
+  itemName: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  returnType: {
+    color: '#A78BFA',
+    fontSize: 12,
+    fontFamily: 'monospace',
+  },
+  fieldCount: {
+    color: '#64748B',
+    fontSize: 12,
+  },
+  details: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#2a2a4e',
+  },
+  description: {
+    color: '#94A3B8',
+    fontSize: 13,
+    marginBottom: 12,
+  },
+  fieldsSection: {
+    marginTop: 4,
+  },
+  sectionLabel: {
+    color: '#4B5563',
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1,
+    marginBottom: 8,
+  },
+  fieldRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    backgroundColor: '#0f172a',
+    borderRadius: 4,
+    marginBottom: 4,
+  },
+  fieldName: {
+    color: '#38BDF8',
+    fontSize: 13,
+    fontFamily: 'monospace',
+  },
+  fieldType: {
+    color: '#F59E0B',
+    fontSize: 13,
+    fontFamily: 'monospace',
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingVertical: 60,
+  },
+  emptyText: {
+    color: '#64748B',
+    fontSize: 16,
+    marginBottom: 8,
+  },
+  emptyHint: {
+    color: '#4B5563',
+    fontSize: 12,
+    fontFamily: 'monospace',
+  },
+  footer: {
+    padding: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#2a2a4e',
+    alignItems: 'center',
+  },
+  footerText: {
+    color: '#4B5563',
+    fontSize: 11,
+  },
+});

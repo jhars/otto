@@ -1,0 +1,113 @@
+	Outline/"Requirement" of Draft Feature
+		(within the context of LaxFanApp)
+		---------------------------------
+		App Features & Requirements to Build/Develop:
+
+		1] DRAFT
+
+			?Q? /GMF-Category: /gmf-new
+
+			?Q? Select Feature Type:
+				A] Strictly Client Feature
+				B] Strictly Server Feature
+				C] Full-Stack Feature
+				D] Other (please describe)
+
+
+			[A] CLIENT FLOW
+			---------------
+			?Q? Are there any Figma designs you need to:
+
+			 	?Q? Import? Y/N -- ok, import from figma
+			 	?Q? Build? 
+			 		(a)Build Now
+			 		(b)Integrate with Figma later
+
+
+			?Q? Describe Navigation Behavior (if applicable):
+			`${Prompt} ... ${Prompt2} ... ${Prompt3}`
+
+			?Q? Are you adding an entirely new TabNavigator,  DrawerNavigator, or similarly complex navigation logic to the navigation architecture? 
+				?Q? Y/N... if Y, please describe:
+
+
+			?Q? Are we adding new Screens or only adding new Components
+
+				A] Adding 1 or more new screens
+					?Q? How many screens? 
+					?Q? Describe Screen #1:
+					?Q? Describe Screen #2 (if applicable):
+
+				B] Only adding components
+				C] Other (please describe)
+
+			?Q? Where (what folder) are these screens/componenets going to be built?
+			(in adddiition to providing filepaths, describe any specifics that about file location that would be helpful)
+
+			
+				[B] SERVER FLOW
+				---------------
+				use default gmf-new prompts, but the AI needs to limit scope/context of the 'gmf-prompts' to the server/database, effectivley being able to ignore any client changes within the context of that current AI chatbot conversartion.
+
+
+				[C] FULLSTACK FLOW
+				------------------
+				use regular gmf-new prompt pattern
+
+				[D] OTHER
+				------------------
+				use regular gmf-new prompt pattern, but if D-Other is chosen, it could be something related to external services or library integratrions, global system architecture or any DevOps functions/processes that need to be built, updated, maintenened, integrated or managed in any way. It could be something else that i haven't thougt of, but for now, please provide a prompt "script" for D-Other that asks questions about the above mentioned subject matters.
+
+
+				*NEW* Draft Feature!
+
+				[DRAFT GRID]
+				...use above prompts & demo below steps
+				- Prompt > Figma
+				- Figma > React Native Demo
+				- GMF-GraphQL "Import" Query Schema from gql-API types
+				- Display Weekly Matchup Schedule in Component
+
+		2] WEEKLY MATCHUPS
+			Process Notes:
+			- Prompt > Figma
+			- Figma > React Native Demo
+			- GMF-GraphQL "Import" Query Schema from gql-API types
+			- Display Weekly Matchup Schedule in Component
+
+		3] STANDINGS
+
+		4] PLAYOFFS
+
+		5] PAYMENT GATEWAYS
+
+		-- all features + 0 users => ...
+
+		...
+
+
+		raw value of codebase (
+
+			now: $850,000 (buyout price),
+			beta @ Spring Launch: $25M
+			@ 10,000 Users:
+
+		);
+
+
+
+		...
+
+
+		General/Other Reqs:
+
+
+
+
+		- - - - - - - 
+		Later: Figma integration - Build Draft UI component 
+
+	 // ########################################
+		- 
+
+

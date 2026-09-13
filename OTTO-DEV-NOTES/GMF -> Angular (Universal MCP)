@@ -1,0 +1,29 @@
+GMF -> Angular (Universal MCP)
+
+
+
+We need to create a new toolkit Of development commands that is largely based on the GMF toolkit. THe main fgeature of the new toolkit will be converting the fundamental commands in the GMF toolit into seperate "branches" that differnt architectures, languages, frameworks and development tools but to be interperted in a similar way as the GMF framework currently is by MCP. The idea of "branching" is a process that uses all of what has been learned at the root level GMF toolkit, especially with regards to MCP integration, but those learnigns aare applied to a new framework (seperate folder containign commands list and contect info).
+
+One strategy to develop the new toolkit and the protocol for brnaching off would be as follows:
+
+- Extract a root level GMF toolkit that is language, database, framework, agnostic on both the front end and backends.
+
+- The foundation of that root level toolkit is extracted from the graphQL, React Native, PostgresQL (and any other fundemtnalt technologies in GMF currently), But stripped of the specifics of Language Framework Database.
+
+- For now, we will keep AWS as the only DevOps option
+
+- The current GMF toolkit should be saved (off seperately in some folder) so that if we screw things up what we have right now does not get destroyed
+
+- Then, We need to duplicate the gmf project, create a separate folder for that, and then strip away all of the specific technology requirements, define that as our root.
+
+- That new root toolkit is called... "otto"
+
+- Then create a branch off of that root that re-injects all of the specific technologies that we've been using. And that is the "otto-GMF" branch (that is identical to the current GMF Tool right now.
+
+- Then we will begin the process of creating the "Otto-XPANG" branch (stands for xperience + angular) stack
+
+- One of the features would be that when you're typing the commands, all you use is the prefix "otto-" and not GMF or XPANG, So that the AI-Agent chat is contextually aware of the software architecture without having to type that part in the commands.
+
+Build a plan for creating the new toolkit, "otto" based on the GMF toolkit. You will need to look at the laxapp for the most up to date command lists, 
+
+As part of the plan process, you can create a new folder in the '/Users/newmac/dev' directory, called 'otto', And use that folder to save any files, data, references, processes, context helpers or whatever you may need. that folder is your workspace to plan and build in.

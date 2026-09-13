@@ -1,0 +1,43 @@
+import { gql } from '@apollo/client';
+
+/**
+ * Sample GraphQL Queries
+ *
+ * Add your queries here and run `npm run codegen` to generate typed hooks.
+ *
+ * Usage in components:
+ *   import { useYourQueryNameQuery } from '../_generated/graphql';
+ *   const { data, loading, error } = useYourQueryNameQuery();
+ */
+
+// Example: Health check query (uses GraphQL introspection)
+export const HEALTH_CHECK = gql`
+  query HealthCheck {
+    __typename
+  }
+`;
+
+// Example: Get all leagues (replace with actual schema query)
+// export const GET_LEAGUES = gql`
+//   query GetLeagues {
+//     leagues {
+//       id
+//       name
+//       memberCount
+//     }
+//   }
+// `;
+
+// Example: Get league by ID
+// export const GET_LEAGUE = gql`
+//   query GetLeague($leagueId: ID!) {
+//     league(id: $leagueId) {
+//       id
+//       name
+//       teams {
+//         id
+//         name
+//       }
+//     }
+//   }
+// `;

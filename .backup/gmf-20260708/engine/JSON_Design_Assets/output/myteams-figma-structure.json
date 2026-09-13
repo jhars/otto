@@ -1,0 +1,26 @@
+{
+  "name": "View",
+  "type": "FRAME",
+  "children": [
+    {
+      "name": "Text",
+      "type": "TEXT",
+      "children": [
+        {
+          "type": "TEXT",
+          "characters": "My Teams"
+        }
+      ],
+      "fontName": {
+        "family": "Inter",
+        "style": "Regular"
+      },
+      "characters": "My Teams"
+    },
+    {
+      "name": "FlatList",
+      "type": "FRAME",
+      "children": []
+    }
+  ]
+}

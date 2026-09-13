@@ -1,0 +1,17 @@
+import { ConfigContext, ExpoConfig } from 'expo/config';
+import { EAS_PROJECT_ID, PROJECT_SLUG, OWNER } from './.SECRETS/EAS_PROJECT_CREDS';
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  name: "${APP_DISPLAY_NAME}",
+  slug: PROJECT_SLUG,
+  version: "1.0.0",
+  userInterfaceStyle: "automatic",
+  web: {
+    bundler: "metro",
+    favicon: "./assets/favicon.png"
+  },
+  extra: {
+    eas: { projectId: EAS_PROJECT_ID }
+  },
+  owner: OWNER
+});

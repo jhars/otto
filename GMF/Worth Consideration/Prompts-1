@@ -1,0 +1,46 @@
+I am hoping to set up the ability make updates to the client (laxfan) and server (>laxAPI-05) applications from the "Production" at the root of the folder of the current Cursor IDE. 
+
+I would like to create a termainl-prompts process (maye a script saved in the "resources" fodler of the root "Production" folder. The process needs to be consistent and conform (with CONTEXT!) updates on three fronts to my full-stack GraphQL/Apollo application:
+
+1) Figma Design -> React Native Skeleton Component
+2) Prompt to create 'Typed' Resolver on Server (laxAPI-05) as well as create associated psql database tables
+3) Create new Queries, Mutations and Types in the Client (laxfan) so they are immedietly available in my client repo 
+
+Additional Notes/Requirements:
+- you can probably use/leverage/utilize the code-gen tool installed in the server npm packages to create the code required on the client and server, respectivly.
+- It is important for server logic to remain completely seperate from the client logic (no corss-referencing files between laxfan and laxAPI-05) unless you need to build a script to generate code (but the actual logic is decoupled)
+- I'd like you to provide a short form (available to fill out in the terminal) that prompots me (yes, you will provide a prompt question to me) with what the next step would be after creating  me through the creation of the GraphQL code you will be writing.
+- If possible, you can try to inherit the context that has already been learned from the other Claude AI bots I have been using to build the app. if that is difficult or not possible, no worries.
+
+So the big idea is that a form will be built that prompts me through the stepts of auto-generating as much (and as little) code required to build a "data-pipeline" via autogeneration of Database tables, then skeleton Mutation/Query/Resolver and Types  Query, Mutation, Types and other (client)/API/ files. 
+
+One of the main features should be asking me to provide a json object that represents the data types that need to get created for the database tables, which should be in-sync with the data-types in the queries/mutations/resolvers/types across the auto-generated code generated on the Client  & Server.
+
+Lastly, I can not stress enough how important it is to conforom to the code archtiecture and fodler structure of the 2 exisiting projects (client and server)
+
+===================================
+===================================
+
+I am hoping to set up the ability make updates to the client (laxfan) and server (>laxAPI-05) applications from the "Production" at the root of the folder of the current Cursor IDE. 
+
+I would like to create a termainl-prompts process (maye a script saved in the "resources" fodler of the root "Production" folder. The process needs to be consistent and conform (with CONTEXT!) updates on three fronts to my full-stack GraphQL/Apollo application:
+
+1) Figma Design -> React Native Skeleton Component
+2) Prompt to create 'Typed' Resolver on Server (laxAPI-05) as well as create associated psql database tables
+3) Create new Queries, Mutations and Types in the Client (laxfan) so they are immedietly available in my client repo 
+
+Additional Notes/Requirements:
+- you can probably use/leverage/utilize the code-gen tool installed in the server npm packages to create the code required on the client and server, respectivly.
+- It is important for server logic to remain completely seperate from the client logic (no corss-referencing files between laxfan and laxAPI-05) unless you need to build a script to generate code (but the actual logic is decoupled)
+- I'd like you to provide a short form (available to fill out in the terminal) that prompots me (yes, you will provide a prompt question to me) with what the next step would be after creating  me through the creation of the GraphQL code you will be writing.
+- If possible, you can try to inherit the context that has already been learned from the other Claude AI bots I have been using to build the app. if that is difficult or not possible, no worries.
+
+So the big idea is that a form will be built that prompts me through the stepts of auto-generating as much (and as little) code required to build a "data-pipeline" via autogeneration of Database tables, then skeleton Mutation/Query/Resolver and Types  Query, Mutation, Types and other (client)/API/ files. 
+
+One of the main features should be asking me to build a JSON file by prompting me questions like, id: set primary key type: ID or Int?,  other fields -type, -allow null, other? (set type: number, string, etc.).
+
+That represents the data types that need to get created for the database tables, which should be in-sync with the data-types in the queries/mutations/resolvers/types across the auto-generated code generated on the Client  & Server.
+
+I can not stress enough how important it is to conform to, and retain) the code archtiecture and folder structure of the 2 exisiting projects (client and server)
+
+The first question it should ask me is: "what do you want to build?" -- which expects 2-5 sentenced describiung the feature within the context of the full-stack application. so eventually, the terminal form could ask me if i want to. build a feature?, add to an existing feature? add a column to a dtabase table and query/mutation params

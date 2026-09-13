@@ -1,0 +1,14 @@
+{
+  "name": "otto-gmf-adapter",
+  "version": "0.1.0",
+  "description": "Otto stack adapter for the GMF stack: GraphQL + React Native/Expo + Node/Apollo + Postgres/Sequelize. Wraps the proven GMF generators behind the otto adapter contract.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "check": "for f in $(find . -name '*.js' -not -path './node_modules/*'); do node --check \"$f\" || exit 1; done && echo ok"
+  },
+  "dependencies": {
+    "change-case": "^5.3.0",
+    "pluralize": "^8.0.0"
+  }
+}

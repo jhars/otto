@@ -1,0 +1,96 @@
+Vibe Coding Tips + Tricks:
+
+Coding Workflow...
+
+
+[[ Cursor x Claude x MCP ]]
+
+################################
+
+
+=======
+TIPS:
+
+- start we/ Plan mode (in Cursor)
+
+- but if yu hiut shift+tab, you get Claude in PLAN mode
+
+- But Cursor PLAN mode is Stronger than Claude PLAN mode
+
+- ultrathink (Claude code) (used in 90% of prompts...?)
+
+- Background Tasks, 'run server in background' (Claude Code) -- useful because it has access to your server logs -- VERY HELPFUL!!
+
+- MCP Servers (/mcp)
+
+	1) context7
+	2) supabase -- powerful to setup projects from scratch (helps with configurations, security rules, etc., analyize/read double-shcekc configurations, ask how to perform performance?)
+
+	{good for UI too?}
+	//careful using in Production
+
+	- - - - 
+	3) Figma MCP?
+
+- Bug Bot (Soilo Deelopers with low code experience) -- good for code review, secruity, better hooking up outside of cursor/claude, hook into Github Repos. ($$)
+
+- Dictate Everything (whisper Flow, bnuilt in dev termonilogy)
+
+- Deep Research (Use Claude) on Techinical Issues
+
+
+- - - - - - - - 
+- Sonnet is super fast for crteating React (Native?) Scaffold/Start App pre-configured in Cursor
+
+- Look into COmposer for Cursor
+
+=======
+NOTES:
+
+Use Cursor in "Plan" mode => Generates 'DevPlan'
+
+// switch from Plan to Agent/Build
+
+"Build/Agent?" mode to Execute/Build 'DevPlan' in 
+
+
+
+################################
+
+
+Agent Modfe and PLan Mode
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Opus 4.1+ (LLM, rate limited)
+
+using GPT 5.1 high in PLan Mode in Cursor
+
+Sonnet 4.7 for Execution (is that Agent mode?)
+
+
+
+---- Dev-Job-Types ----
+
+Very Complex, Bug => Cursor w/ Plan Mode (GPT... Opus?) 
+
+SOmething Massive, 3/4 Prompts => Claude
+
+UI Stuff => Claude
+
+Mobile Apps (Specfically) => Create ANYTHING (Design-Sense, Ability to Follow Instruction), starter/newb friendly
+
+---- Other-Tools ----
+
+...Amy?, in-app chat agent?
+
+Whisper Flow - Audio-Capture 2 PROMPT tool (Dictation)
+
+----- Other, other ------
+
+"Bun"
+
+Bun is a fast, all-in-one JavaScript and TypeScript toolkit and runtime environment designed as a drop-in replacement for Node.js. It combines essential tools like a runtime, package manager, bundler, and test runner into a single, high-performance executable. 
+
+################################
+
+

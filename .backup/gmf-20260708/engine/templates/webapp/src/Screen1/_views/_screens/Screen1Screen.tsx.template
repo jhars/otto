@@ -1,0 +1,49 @@
+import React from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { useQuery, gql } from '@apollo/client';
+import { styles } from '../_styles/Screen1Styles';
+
+// Sample query to verify GraphQL connection
+const HEALTH_CHECK_QUERY = gql`
+  query HealthCheck {
+    __typename
+  }
+`;
+
+export function Screen1Screen() {
+  const { loading, error, data } = useQuery(HEALTH_CHECK_QUERY);
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>${APP_DISPLAY_NAME}</Text>
+      <Text style={styles.subtitle}>React Native Web + Expo + Apollo Client</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>GraphQL Status</Text>
+        {loading && (
+          <View style={styles.statusContainer}>
+            <ActivityIndicator size="small" color="#4ade80" />
+            <Text style={styles.statusText}>Connecting...</Text>
+          </View>
+        )}
+        {error && (
+          <View style={styles.statusContainer}>
+            <Text style={styles.errorDot}>●</Text>
+            <Text style={styles.statusText}>Error: {error.message}</Text>
+          </View>
+        )}
+        {data && (
+          <View style={styles.statusContainer}>
+            <Text style={styles.successDot}>●</Text>
+            <Text style={styles.statusText}>Connected</Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.infoContainer}>
+        <Text style={styles.infoText}>Run `npm run codegen` to generate types</Text>
+        <Text style={styles.infoText}>Edit src/API/queries.ts for your queries</Text>
+      </View>
+    </View>
+  );
+}

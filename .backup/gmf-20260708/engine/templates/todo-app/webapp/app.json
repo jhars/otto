@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "{{WEBAPP_NAME}}",
+    "slug": "{{WEBAPP_NAME}}",
+    "version": "1.0.0",
+    "platforms": ["web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": ""
+    }
+  }
+}

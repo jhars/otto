@@ -1,0 +1,77 @@
+{
+  "name": "View",
+  "type": "FRAME",
+  "children": [
+    {
+      "name": "TouchableOpacity",
+      "type": "FRAME",
+      "children": [
+        {
+          "name": "Text",
+          "type": "TEXT",
+          "children": [
+            {
+              "type": "TEXT",
+              "characters": " "
+            },
+            {
+              "name": "Text",
+              "type": "TEXT",
+              "children": [
+                {
+                  "type": "TEXT",
+                  "characters": "("
+                },
+                {
+                  "type": "TEXT",
+                  "characters": ")"
+                }
+              ],
+              "fontSize": null,
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular"
+              },
+              "characters": "({expression})"
+            }
+          ],
+          "fills": [
+            {
+              "type": "SOLID",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            }
+          ],
+          "fontSize": 18,
+          "fontName": {
+            "family": "Inter",
+            "style": "Bold"
+          },
+          "characters": "{expression} ({expression})"
+        }
+      ],
+      "fills": [
+        {
+          "type": "SOLID",
+          "color": {
+            "r": 0.08627450980392157,
+            "g": 0.12941176470588237,
+            "b": 0.24313725490196078,
+            "a": 1
+          }
+        }
+      ],
+      "cornerRadius": 8,
+      "layoutMode": "VERTICAL",
+      "paddingLeft": 16,
+      "paddingRight": 16,
+      "paddingTop": 16,
+      "paddingBottom": 16,
+      "itemSpacing": 8
+    }
+  ]
+}

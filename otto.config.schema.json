@@ -1,0 +1,274 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://otto.dev/otto.config.schema.json",
+  "title": "otto.config.json",
+  "description": "Per-project otto configuration. Placed at a repo root. Declares the role slot paths, the git strategy, the apps/databases the dashboard charts, and (for greenfield builds) the chosen pattern preset. For existing/detected projects the stack is described in `detected` and no pattern is assigned. The otto MCP engine reads this on boot.",
+  "type": "object",
+  "properties": {
+    "projectName": { "type": "string", "description": "Human-readable project name." },
+    "description": { "type": "string", "description": "Short description of the project (collected by `otto init`; shown on the dashboard)." },
+    "activePattern": {
+      "type": ["string", "null"],
+      "description": "Architectural code pattern PRESET selected when scaffolding a NEW app from the ground up — a code-pattern id OR morphable code/alias (e.g. 'otto-gmf', 'GMF'). Existing/detected projects leave this unset; their stack is captured in `detected`, not mapped to a pattern. Never assigned by detection."
+    },
+    "activeBranch": {
+      "type": ["string", "null"],
+      "description": "DEPRECATED legacy alias for `activePattern` (from before the 'branch' -> 'code pattern' rename). Still read by the engine for backward compatibility; prefer `activePattern` in new configs."
+    },
+    "stackCode": {
+      "type": ["string", "null"],
+      "description": "Display code of the chosen pattern preset (e.g. 'GMF'), for greenfield builds. Not emitted by detection; hand-edits are preserved on merge."
+    },
+    "rolePatterns": {
+      "type": "object",
+      "description": "Legacy/optional per-role code-pattern mapping. Detection no longer emits this — code patterns are greenfield presets, not labels imposed on existing code.",
+      "additionalProperties": { "type": ["string", "null"] }
+    },
+    "roleBranches": {
+      "type": "object",
+      "description": "DEPRECATED legacy alias for `rolePatterns` (pre-rename). Still read for backward compatibility.",
+      "additionalProperties": { "type": ["string", "null"] }
+    },
+    "detected": {
+      "type": "object",
+      "description": "Pattern-agnostic architectural understanding of the existing code. Lists EVERY app in each role slot (not just the first), each with tech, purpose, relationships to other apps in this otto project, and an optional app-local database. Refreshed on `otto-detect`.",
+      "properties": {
+        "at": { "type": "string" },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "tech": { "type": ["string", "null"] },
+              "techs": { "type": "array", "items": { "type": "string" } },
+              "platform": { "type": "string" },
+              "confidence": { "type": "number" },
+              "evidence": { "type": "array", "items": { "type": "string" } },
+              "note": { "type": "string" },
+              "apps": {
+                "type": "array",
+                "description": "Every recognized app in this role slot.",
+                "items": { "$ref": "#/definitions/detectedApp" }
+              }
+            }
+          }
+        },
+        "networkArchitecture": { "$ref": "#/definitions/networkArchitecture" }
+      }
+    },
+    "_detector": {
+      "type": "string",
+      "description": "Set to 'otto-auto-detect' when the config was scaffolded by detection."
+    },
+    "ottoHome": {
+      "type": "string",
+      "description": "Absolute path to the otto install (…/otto). Optional; defaults to the OTTO_HOME env var or the engine's location."
+    },
+    "roles": {
+      "type": "object",
+      "description": "Maps taxonomy role slots to paths (relative to this repo root, or absolute).",
+      "properties": {
+        "client": { "type": "string" },
+        "server": { "type": "string" },
+        "webApps": { "type": "string" }
+      },
+      "additionalProperties": { "type": "string" }
+    },
+    "git": {
+      "type": "object",
+      "description": "Version-control strategy chosen at setup. Complications differ per mode, so this is fixed at `otto init` time.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["universal", "per-app", "linked"],
+          "description": "'universal' = one git repo at the project root. 'per-app' = an independent git repo inside each app directory (server/<app>, client/<app>, webApps/<app>); the root repo ignores the app dirs. 'linked' = the project is assembled from pre-existing repos linked (symlinked) in place; each keeps its own git, the root is not a repo, and its .gitignore lists the linked app dirs."
+        }
+      },
+      "required": ["mode"],
+      "additionalProperties": true
+    },
+    "apps": {
+      "type": "object",
+      "description": "Apps and databases grouped by role slot. Powers the dashboard system chart and status probes. Each entry declares where it runs locally and/or remotely.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "App/database display name." },
+            "dir": { "type": "string", "description": "Path to the app. Relative to repo root for scaffolded apps and symlink-linked slots; an absolute path when the app is linked as an absolute-path role (see `link.mechanism`). Omit for a pure remote/database entry." },
+            "kind": { "type": "string", "description": "Optional label, e.g. 'app' | 'database'." },
+            "tech": { "type": "string", "description": "Primary detected or declared tech id for this app." },
+            "purpose": { "type": "string", "description": "What this application does in the otto project." },
+            "stackAppRole": {
+              "type": "string",
+              "enum": ["MAIN SERVER API", "ADMIN WEBAPP", "MOBILE CLIENT", "PUBLIC WEBAPP", "NATIVE DESKTOP CLIENT", "UNKNOWN"],
+              "description": "What this app is in the project's network. UNKNOWN when detection cannot tell."
+            },
+            "hasLocalDatabase": {
+              "type": "boolean",
+              "description": "True only when THIS app folder has a locally connected database (ORM, sqlite file, migrations in that project). False when the app only requests data through another server's API."
+            },
+            "relationships": {
+              "type": "array",
+              "description": "How this app relates to other apps in the same otto project.",
+              "items": { "$ref": "#/definitions/appRelationship" }
+            },
+            "database": {
+              "type": "object",
+              "description": "Optional database that lives with THIS app folder (server, webApp, and client apps may each own one). Distinct from a shared top-level `apps.database` role.",
+              "properties": {
+                "name": { "type": "string" },
+                "kind": { "type": "string" },
+                "tech": { "type": "string" },
+                "ownedBy": { "type": "string", "description": "role:appName of the owning app." }
+              },
+              "additionalProperties": true
+            },
+            "link": {
+              "type": "object",
+              "description": "Present when the slot is a pre-existing folder linked in by `otto link` / `otto init --link-*`. The original code and its `.git` stay in place; otto never re-inits or overwrites the linked repo. The attach mechanism is inferred (never prompted).",
+              "properties": {
+                "target": { "type": "string", "description": "Absolute path to the linked (external) folder." },
+                "external": { "type": "boolean", "description": "true when the linked folder is a self-owned repo outside this project's git strategy." },
+                "mechanism": { "type": "string", "enum": ["symlink", "absolute"], "description": "How the folder is attached, inferred from git strategy + project type + folder location. 'symlink' = an on-disk symlink materializes the slot and `dir` is repo-relative. 'absolute' = no on-disk artifact; `dir` and `roles.<role>` hold the target's absolute path." }
+              },
+              "additionalProperties": true
+            },
+            "status": {
+              "type": "object",
+              "description": "How the dashboard reaches this app to determine on/off/connected.",
+              "properties": {
+                "local": {
+                  "type": "object",
+                  "description": "Local runtime endpoint (probed via TCP connect / HTTP).",
+                  "properties": {
+                    "host": { "type": "string", "default": "localhost" },
+                    "port": { "type": "number" },
+                    "healthPath": { "type": "string", "description": "Optional HTTP path to GET for a health check (e.g. '/health')." }
+                  },
+                  "additionalProperties": true
+                },
+                "remote": {
+                  "type": "object",
+                  "description": "Remote endpoint (probed via HTTP GET).",
+                  "properties": {
+                    "url": { "type": "string", "description": "Base URL, e.g. 'https://api.example.com'." },
+                    "healthPath": { "type": "string", "description": "Optional HTTP path appended to url for the health check." }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            },
+            "build": {
+              "type": "object",
+              "description": "Declares an EXTERNAL build environment for this app: its code lives on the host but it builds/runs somewhere the host cannot fully read (a VM, remote box, or container). otto captures the toolchain/build facts it cannot derive locally via a stack manifest (root/knowledge/probe) and folds it into the knowledge catalog. Default model is 'shared' (observe-only): the build env drops a manifest/log into the host-readable shared folder and otto ingests it — no SSH. See root/docs/OTTO_EXTERNAL_BUILD_ENVIRONMENTS.md.",
+              "properties": {
+                "env": { "type": "string", "enum": ["local", "vm", "remote", "container"], "description": "Where the app is built/run. 'local' = same host (no external channel). 'vm' = a local virtual machine (e.g. Parallels). 'remote' = another machine. 'container' = a container image/instance." },
+                "access": { "type": "string", "enum": ["shared", "ssh", "none"], "default": "shared", "description": "How otto captures the build env's facts. 'shared' = read a manifest/log the env drops into a host-readable shared folder (default; needs no network). 'ssh' = otto pulls over SSH (for a truly remote/headless env). 'none' = host file reads only, no manifest channel." },
+                "vm": { "type": "string", "description": "Parallels (or other) VM display name, for reference/`prlctl` (when env=vm), e.g. 'Windows 11'." },
+                "trigger": { "type": "boolean", "default": false, "description": "Whether otto may trigger builds/runs in this environment. false = observe-only: otto never drives the build; you run it manually in the env and otto only reads the results." },
+                "host": { "type": "string", "description": "SSH host alias (from ~/.ssh/config) for the build environment (only when access='ssh'), e.g. 'dashboard-vm'." },
+                "appPath": { "type": "string", "description": "Absolute path to the app dir AS SEEN INSIDE the build environment (only when access='ssh'), e.g. 'Z:\\dashboard-app'." },
+                "hostReadable": { "type": "boolean", "default": true, "description": "Whether a Full-Disk-Access host process can read this app's files directly. Its VM-held folder is gated behind macOS Full Disk Access (TCC) — false until the reader has FDA, true once it does. There is no lock to release." },
+                "manifest": { "type": "string", "description": "Path (relative to the app dir) where the build env DROPS its stack manifest for the host to ingest (access='shared'), e.g. 'otto-stack-manifest.json'." },
+                "probe": { "type": "string", "description": "Path to the script that GENERATES the manifest — run inside the env (in-VM 'probe.ps1' for access='shared'; invoked over SSH for access='ssh')." },
+                "ingest": { "type": "string", "description": "Path to the host-side driver that folds a dropped/pulled manifest into the knowledge catalog, e.g. 'root/knowledge/probe/sync-manifest.sh'." }
+              },
+              "additionalProperties": true
+            }
+          },
+          "required": ["name"],
+          "additionalProperties": true
+        }
+      }
+    },
+    "networkArchitecture": {
+      "$ref": "#/definitions/networkArchitecture",
+      "description": "Tech stack network architecture summary: how each application communicates, example API requests, and a Mermaid diagram of the interfaces."
+    },
+    "env": {
+      "type": "object",
+      "description": "Extra ${VAR} substitutions available when resolving this config.",
+      "additionalProperties": { "type": "string" }
+    },
+    "gmf": {
+      "type": "object",
+      "description": "Optional pattern-specific layout overrides (e.g. otto-gmf server/client subpaths). Keyed by pattern conventions."
+    }
+  },
+  "required": [],
+  "additionalProperties": true,
+  "definitions": {
+    "appRelationship": {
+      "type": "object",
+      "properties": {
+        "to": { "type": "string", "description": "Target as 'role:appName' (or 'role:appName#database')." },
+        "role": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["serves", "consumes", "sibling", "persists-to"] },
+        "note": { "type": "string" }
+      },
+      "required": ["to", "type"],
+      "additionalProperties": true
+    },
+    "detectedApp": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "dir": { "type": "string" },
+        "tech": { "type": ["string", "null"] },
+        "techs": { "type": "array", "items": { "type": "string" } },
+        "platform": { "type": "string" },
+        "confidence": { "type": "number" },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "purpose": { "type": ["string", "null"], "description": "What this application does in the otto project." },
+        "stackAppRole": {
+          "type": "string",
+          "enum": ["MAIN SERVER API", "ADMIN WEBAPP", "MOBILE CLIENT", "PUBLIC WEBAPP", "NATIVE DESKTOP CLIENT", "UNKNOWN"]
+        },
+        "hasLocalDatabase": { "type": "boolean" },
+        "database": {
+          "type": "object",
+          "description": "App-local database detected inside this project folder.",
+          "additionalProperties": true
+        },
+        "relationships": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/appRelationship" }
+        },
+        "pkgName": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "networkArchitecture": {
+      "type": "object",
+      "description": "How the apps in this otto project communicate.",
+      "properties": {
+        "summary": { "type": "string", "description": "Prose summary of the network: who talks to whom." },
+        "exampleRequests": {
+          "type": "array",
+          "description": "Example API requests between apps.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "type": "string" },
+              "fromStackRole": { "type": "string" },
+              "to": { "type": "string" },
+              "toStackRole": { "type": "string" },
+              "protocol": { "type": "string" },
+              "method": { "type": "string" },
+              "path": { "type": "string" },
+              "example": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "mermaid": { "type": "string", "description": "Mermaid flowchart of app interfaces." }
+      },
+      "additionalProperties": true
+    }
+  }
+}

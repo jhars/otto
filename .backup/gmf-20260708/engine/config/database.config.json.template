@@ -1,0 +1,75 @@
+{
+  "database": {
+    "type": "postgresql",
+    "adapter": "postgres-app",
+    "connection": {
+      "host": "localhost",
+      "port": 5432,
+      "database": "${DB_NAME}",
+      "user": "${DB_USER}",
+      "password": "${DB_PASSWORD}"
+    },
+    "management": {
+      "startCommand": "open -a Postgres",
+      "stopCommand": "osascript -e 'tell application \"Postgres\" to quit'",
+      "statusCommand": "pg_isready -h localhost -p 5432",
+      "processCheck": "pgrep -x \"Postgres\"",
+      "hungTimeout": 30000
+    }
+  },
+  "_adapters": {
+    "_description": "Available adapter configurations. Copy the desired adapter settings to the 'database' section above.",
+    "postgres-app": {
+      "type": "postgresql",
+      "adapter": "postgres-app",
+      "management": {
+        "startCommand": "open -a Postgres",
+        "stopCommand": "osascript -e 'tell application \"Postgres\" to quit'",
+        "statusCommand": "pg_isready -h localhost -p 5432",
+        "processCheck": "pgrep -x \"Postgres\"",
+        "hungTimeout": 30000
+      }
+    },
+    "homebrew": {
+      "type": "postgresql",
+      "adapter": "homebrew",
+      "management": {
+        "startCommand": "brew services start postgresql@17",
+        "stopCommand": "brew services stop postgresql@17",
+        "statusCommand": "pg_isready -h localhost -p 5432",
+        "processCheck": "pgrep -f \"postgres\"",
+        "hungTimeout": 30000
+      }
+    },
+    "mysql": {
+      "type": "mysql",
+      "adapter": "mysql",
+      "connection": {
+        "host": "localhost",
+        "port": 3306
+      },
+      "management": {
+        "startCommand": "brew services start mysql",
+        "stopCommand": "brew services stop mysql",
+        "statusCommand": "mysqladmin ping -h localhost",
+        "processCheck": "pgrep -f \"mysqld\"",
+        "hungTimeout": 30000
+      }
+    },
+    "sqlite": {
+      "type": "sqlite",
+      "adapter": "sqlite",
+      "connection": {
+        "database": "./path/to/database.sqlite"
+      },
+      "management": {
+        "startCommand": null,
+        "stopCommand": null,
+        "statusCommand": null,
+        "processCheck": null,
+        "hungTimeout": null
+      }
+    }
+  }
+}
+

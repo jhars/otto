@@ -1,0 +1,94 @@
+GMF Data Pipeline Integration (Cloud-Friendly)
+Objectives
+Make GMF pipeline-aware across Figma → UI → GraphQL → Resolvers → DB with learning, validation, and optimization suggestions.
+Ensure cloud/universal compatibility: stateless tools, configurable paths, shared logs, minimal local assumptions, and doc-first guidance.
+Deliverables (by path)
+Docs: resources/gql-mcp-fullstack-code-designer/docs/
+DATA_PIPELINE.md (learnings, gaps, performance, IDE split, logging)
+PIPELINE_SPEC.md (layer contracts, forward/reverse flow, validation rules, cloud notes)
+OPTIMIZATION_PATTERNS.md (N+1, Promise.all, batching, connection pooling)
+DEV_ENVIRONMENT.md (IDE/debugger split, shared logs/.shared-logs, server-status.json schema)
+Tools: src/tools/
+devEnvironment.js (IDE/debugger detection, perf sampler, shared logs bootstrap, status file)
+pipelineTools.js (analyze, generate, optimize, sync)
+learningTools.js (learn patterns, learn from file, remember decisions)
+Analyzer: src/analyzer/
+patternLearning.js (code scan + pattern DB + prompts)
+performanceAnalyzer.js (detect sequential/N+1, timing hooks)
+pipelineValidator.js (cross-layer consistency checks)
+State: src/state/patternMemory.js (session + persisted preferences)
+Templates: templates/optimized/parallelResolver.js, optimizedComponent.js
+Implementation Steps (detailed)
+1) Documentation foundation
+
+Draft DATA_PIPELINE.md: performance learnings (360ms→30ms), Promise.all guidance, connection pooling, debugger overhead; IDE split (VSCode server, Cursor client); shared logs convention; known gaps.
+Draft PIPELINE_SPEC.md: layer IO/contracts, forward/reverse flow diagrams, validation rules, cloud-compatibility notes (stateless, path config, env-driven tokens).
+Draft OPTIMIZATION_PATTERNS.md: common patterns (sequential→parallel, include[]/dataloader, batching writes, cache hints) with code snippets.
+Draft DEV_ENVIRONMENT.md: how to run in split IDEs, how to enable .shared-logs/, server-status.json schema, perf sampling workflow.
+2) Dev environment tooling (src/tools/devEnvironment.js)
+
+Implement tools:
+check_dev_environment: detect IDE (env/heuristics), debuggerAttached, ports, present recommendations.
+optimize_dev_setup: suggest/apply split vs unified; ensure idempotent, no destructive ops.
+measure_query_performance: run timed resolver samples (configurable sampleSize), emit summary.
+On first run: ensure .shared-logs/ exists; write server-status.json with shape {server:{ide,debuggerAttached,port}, client:{...}, notes, updatedAt}.
+Wire into server.js tool registry; keep pure ESM and path-safe for cloud.
+3) Pattern learning (src/analyzer/patternLearning.js, src/state/patternMemory.js)
+
+Scanning: traverse server database/models, src/graphql/**, client src/** React Native components for patterns.
+Detect: sequential awaits in loops, N+1 joins, repeated UI patterns (FlatList, forms with Formik+Yup, navigation stacks).
+Output structure: {sequential_queries:{count, locations, suggestion}, n_plus_1:{...}, component_patterns:{...}}.
+Interactive prompts: offer reuse/new pattern/examples; store decisions in patternMemory (session + persisted file) with keys for listRendering, queryStrategy, errorHandling, styling, stateManagement, testingFramework.
+4) Performance analyzer (src/analyzer/performanceAnalyzer.js)
+
+Utilities to detect sequential vs parallel resolver usage; simple AST or heuristic scan plus optional timed sampling hook.
+Surface recommendations (Promise.all, batching, includes) with impact estimates.
+5) Pipeline validator (src/analyzer/pipelineValidator.js)
+
+Checks:
+GraphQL operations ↔ resolvers exist.
+Resolvers ↔ Sequelize models/associations present.
+DB FKs ↔ GraphQL relationships.
+UI data requirements ↔ GraphQL schema fields.
+Return actionable report with severities and file refs.
+6) Pipeline-aware commands (src/tools/pipelineTools.js, src/tools/learningTools.js)
+
+Commands:
+@gmf pipeline analyze: run patternLearning + performanceAnalyzer + pipelineValidator; summarize.
+@gmf pipeline generate <feature>: reuse learned patterns, apply validation pre-checks, pass hints to generators.
+@gmf pipeline optimize <feature>: target resolvers/components; apply Promise.all/batching suggestions.
+@gmf pipeline sync: run validator; propose diffs for mismatches.
+Learning commands: @gmf learn patterns, @gmf learn from <file>, @gmf remember <decision> writing to patternMemory.
+Register tools in server.js and expose via MCP list.
+7) Templates (templates/optimized/)
+
+parallelResolver.js: canonical Promise.all pattern with error handling and optional batching.
+optimizedComponent.js: list-with-detail pattern, loading/error states, memoization where safe.
+8) GMF tool integration
+
+Update generation/feature flows to consume patternMemory and pipeline analysis hints (e.g., choose optimized resolver template when multiple entities, suggest reuse of existing list pattern).
+Ensure outputs remain deterministic for cloud runs (no absolute local paths, configurable roots via config template).
+9) Examples & usage docs
+
+Add usage snippets for new commands to docs; include sample outputs from analyze/validate/measure.
+Add quickstart for cloud/container: env vars, shared logs path, node entrypoint.
+10) Verification plan
+
+Dry-run tools locally/cloud sandbox: check_dev_environment, pipeline analyze, validate_pipeline (via pipelineTools), measure_query_performance against a sample resolver.
+Spot-check templates generated code compiles in server/client trees (no absolute paths, ESM safe).
+Confirm docs render and paths match repo layout.
+Cloud/Universal Compatibility Guidelines
+No hardcoded absolute paths; use config-driven roots.
+Avoid file watching requirements; operate on on-demand scans.
+Log to .shared-logs/ and status to server-status.json for remote visibility.
+Keep tools stateless between runs except for explicit patternMemory persistence.
+Ensure commands are safe on read-only environments (validate before write; gated writes for generation).
+Todos
+doc-pipeline: Create DATA_PIPELINE.md with current learnings
+spec-pipeline: Create PIPELINE_SPEC.md with technical architecture
+dev-env-tools: Add devEnvironment tooling (IDE/debugger/perf, shared logs)
+pattern-learner: Build patternLearning analyzer with session memory
+enhance-gmf: Make GMF tools pipeline-aware with validation
+validation: Implement cross-layer validation system
+new-commands: Add pipeline/learning MCP commands
+examples: Add examples and usage docs

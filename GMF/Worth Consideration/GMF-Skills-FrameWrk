@@ -1,0 +1,42 @@
+This is a fascinating meta-discussion about GMF itself! Let me load the context index first, then we can explore this conceptual territory together.
+This is a fascinating meta-question about the nature of GMF itself . You're touching on something philosophically interesting about AI-assisted development.
+Looking at what GMF actually is based on the documentation:
+GMF's Layers of Identity
+1. Framework (the traditional sense)
+From GMF_FRAMEWORK_SPECS.md:
+> GMF is a framework architecture for building mobile applications that use GraphQL as the communication layer...
+This is the conventional definition — a structure with conventions, file patterns, and architectural decisions (PostgreSQL + Sequelize → GraphQL → Apollo Client → React Native).
+2. Skill Set / Cognitive Augmentation
+This is where it gets interesting. The memories I have and the /gmf-* commands aren't code libraries — they're learned behaviors encoded into the agent:
+How to structure relationships (alias casing conventions)
+When to ask for approval (never auto-run migrations)
+What patterns are "elegant" vs "unelegant"
+Debug workflows with hypothesis formation
+These are skills in the sense that they're learned expertise that I (the AI) apply when working in this codebase.
+3. Tool Collection
+MCP tools like gql_build_feature, the preflight scripts, codegen commands — these are concrete utilities.
+So What Is It?
+I'd argue GMF is a skill framework for the "Clawed development environment" 🦀
+It's different from traditional frameworks because:
+Traditional Framework	GMF
+Installed via npm/pip	Installed via memories + docs + MCP tools
+Read by code interpreter	Read by AI agent
+Enforced by types/runtime	Enforced by agent behavior + human approval
+Lives in node_modules	Lives in memories, docs, and chat history
+The insight you're circling is this: a collection of skills with shared context and conventions IS a framework — just not for a compiler. It's a framework for an AI agent.
+This is almost like:
+Firmware for AI-assisted development
+A cognitive overlay that shapes how I (Claude) approach this specific codebase
+Procedural memory encoded in declarative rules
+The "Plugin" Question
+Is GMF a "plugin"? Sort of. It's not installed in the traditional sense, but:
+It augments Claude's base capabilities
+It's workspace-specific (tied to laxapp/production)
+It could theoretically be extracted and applied to other GraphQL projects
+The future roadmap mentions:
+- [ ] CLI tool for project scaffolding (`npx create-gmf-app`)- [ ] Template marketplace
+That's when GMF would become a distributable framework — right now it's more like a custom-trained skill set for this project.
+What's your vision for this? Are you thinking about:
+Extracting GMF as a reusable skill set for other projects?
+Formalizing the skill/framework boundary — what's portable vs project-specific?
+Something else entirely about the nature of AI-assisted development tools?

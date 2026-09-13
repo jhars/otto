@@ -1,0 +1,7 @@
+Upate to plan: The Otto System needs to be able to choose how it manages git repositories. For "Pre-Existing" applications, the git repository should remain local to the project folder housed in the /server or /webApps or /client directories. For "Native/New" Otto Projects, we should have the option to do either -- localized git repos or global(full-stack app suite) git repo.
+
+Do a short analysis to confirm the choice between global git and localized git folders is feasible and a reasonable ("elegant", see GMF docs for term definition) feature to implement.
+
+==========
+Review the plan, and make sure that MCP is a core part of how otto works. THe idea is that otto maps whatever language/framework/db to an MCP server, which is like a language agnostic-coding engine, then otto can use whatever MCP gives it to write code in the language/framework designated in the config file
+

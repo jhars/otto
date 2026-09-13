@@ -1,0 +1,81 @@
+{
+  "_description": "Optional packages that can be added to GMF boilerplate apps. The gmf-init script uses this to offer add-ons during setup.",
+  "auth-cognito": {
+    "label": "AWS Cognito Authentication",
+    "description": "Full user management with OAuth, MFA, and pre-built UI components",
+    "client": {
+      "dependencies": {
+        "aws-amplify": "^6.14.4",
+        "@aws-amplify/react-native": "^1.1.9",
+        "@aws-amplify/ui-react-native": "^2.5.3",
+        "react-native-get-random-values": "^1.11.0"
+      },
+      "devDependencies": {}
+    },
+    "server": {
+      "dependencies": {
+        "aws-jwt-verify": "^5.1.1"
+      },
+      "devDependencies": {}
+    },
+    "webapp": {
+      "dependencies": {
+        "aws-amplify": "^6.14.4"
+      },
+      "devDependencies": {}
+    }
+  },
+  "storybook": {
+    "label": "Storybook Component Development",
+    "description": "On-device component development and visual testing",
+    "client": {
+      "dependencies": {},
+      "devDependencies": {
+        "@storybook/addon-ondevice-actions": "^10.0.7",
+        "@storybook/addon-ondevice-controls": "^10.0.7",
+        "@storybook/react-native": "^10.0.7",
+        "storybook": "^10.0.8"
+      }
+    }
+  },
+  "e2e-detox": {
+    "label": "Detox E2E Testing",
+    "description": "End-to-end testing for React Native apps",
+    "client": {
+      "dependencies": {
+        "react-native-launch-arguments": "^4.1.1"
+      },
+      "devDependencies": {
+        "detox": "^20.46.0",
+        "jest-image-snapshot": "^6.5.1"
+      }
+    }
+  },
+  "ota-updates": {
+    "label": "Over-the-Air Updates",
+    "description": "Push JS updates without going through app stores",
+    "client": {
+      "dependencies": {
+        "expo-updates": "~0.28.18"
+      }
+    }
+  },
+  "response-cache": {
+    "label": "Apollo Response Cache",
+    "description": "Server-side GraphQL response caching",
+    "server": {
+      "dependencies": {
+        "@apollo/server-plugin-response-cache": "^4.1.4"
+      }
+    }
+  },
+  "cron-jobs": {
+    "label": "Scheduled Tasks",
+    "description": "Run recurring jobs on a schedule (cron syntax)",
+    "server": {
+      "dependencies": {
+        "node-cron": "^4.2.1"
+      }
+    }
+  }
+}

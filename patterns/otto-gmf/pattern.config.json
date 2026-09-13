@@ -1,0 +1,67 @@
+{
+  "id": "otto-gmf",
+  "code": "GMF",
+  "aliases": ["gmf", "GMF", "otto-gmf"],
+  "displayName": "GMF — GraphQL + React Native/Expo + Node/Apollo + Postgres/Sequelize",
+  "description": "The original GMF stack, re-injected as an otto pattern. Functionally identical to the legacy /gmf-* toolkit.",
+  "extends": "root",
+  "adapter": "adapter/index.js",
+  "stack": {
+    "client": "react-native-expo",
+    "server": "node-apollo-graphql",
+    "webApps": "react-vite",
+    "database": "postgres-sequelize",
+    "typeGeneration": "graphql-codegen",
+    "auth": "aws-cognito",
+    "mobileBuilds": "eas"
+  },
+  "devops": "aws",
+  "roleStatus": {
+    "client": "mapped",
+    "server": "mapped",
+    "webApps": "mapped",
+    "database": "mapped"
+  },
+  "constraints": {
+    "summary": "GraphQL-first full-stack: server exposes typed schema via Apollo, mobile client consumes it through Apollo Client, admin webApps use React+Vite. Data goes through Postgres via Sequelize; never auto-migrate or edit generated codegen files.",
+    "language": ["TypeScript", "JavaScript", "GraphQL SDL"],
+    "network": [
+      "GraphQL over HTTP is the canonical API contract",
+      "No REST-first assumptions; expose new capabilities as GraphQL types/queries/mutations first",
+      "Client operations live in the client apiFolder and are consumed via generated hooks"
+    ],
+    "data": [
+      "Postgres via Sequelize models + migrations",
+      "Never auto-run migrations; use otto-migrate-approve",
+      "Do not edit generated codegen files (generated/graphql.*)"
+    ],
+    "conventions": [
+      "Server modules live under src/graphql/<Entity>/{types,queries,mutations,resolvers,index}.mts",
+      "Server models under src/models/<entity>.js; migrations under database/migrations",
+      "Client API operations under src/API/queries.ts and src/API/mutations.ts",
+      "Client components under src/views; hooks under src/hooks"
+    ],
+    "notes": [
+      "AWS Cognito for auth; EAS for mobile builds; AWS is the only devops target",
+      "Design integration through Figma extraction is optional but supported"
+    ]
+  },
+  "layout": {
+    "server": {
+      "graphqlModules": "src/graphql",
+      "migrations": "database/migrations",
+      "models": "src/models",
+      "typeDefs": "src/graphql/typeDefs.mts",
+      "resolvers": "src/graphql/resolvers.mts"
+    },
+    "client": {
+      "apiFolder": "src/API",
+      "components": "src/views",
+      "hooks": "src/hooks"
+    }
+  },
+  "docs": "docs",
+  "templates": "templates",
+  "capabilities": ["feature", "codegen", "preflight", "design"],
+  "commandOverrides": "commands"
+}

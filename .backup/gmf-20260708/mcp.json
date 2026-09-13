@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "gql-generator": {
+      "command": "node",
+      "args": ["resources/gql-mcp-fullstack-code-designer/src/index.js"],
+      "env": {
+        "FIGMA_API_TOKEN": "${FIGMA_API_TOKEN}"
+      }
+    },
+    "gmf-hooks": {
+      "command": "node",
+      "args": ["resources/gql-mcp-fullstack-code-designer/scripts/gmf-hook-context-injector.js"],
+      "env": {
+        "PROJECT_ROOT": "."
+      }
+    }
+  }
+}

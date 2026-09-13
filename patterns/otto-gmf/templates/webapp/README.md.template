@@ -1,0 +1,116 @@
+# ${APP_DISPLAY_NAME}
+
+A React Native Web application built with Expo and Apollo Client, part of the LAX production monorepo.
+
+## Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server (web)
+npm run web
+
+# Generate GraphQL types (requires server running on localhost:4000)
+npm run codegen
+```
+
+## Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm run start` | Start Expo development server |
+| `npm run web` | Start web development server |
+| `npm run ios` | Start iOS simulator |
+| `npm run android` | Start Android emulator |
+| `npm run codegen` | Generate GraphQL types from schema |
+| `npm run codegen:watch` | Watch mode for codegen |
+| `npm run typecheck` | Run TypeScript type checking |
+
+## Project Structure
+
+```
+${APP_NAME}/
+├── src/
+│   ├── _generated/        # GraphQL codegen output (don't edit)
+│   │   └── graphql.tsx
+│   └── API/               # GraphQL queries, mutations, subscriptions
+│       └── queries.ts
+├── assets/                # Images, fonts, etc.
+├── .SECRETS/              # EAS credentials (not committed)
+├── App.tsx                # Main application component
+├── app.config.ts          # Expo configuration
+├── codegen.ts             # GraphQL codegen configuration
+├── eas.json               # EAS build profiles
+└── package.json
+```
+
+## GraphQL Integration
+
+This app connects to the shared GraphQL server at `http://localhost:4000/graphql`.
+
+### Adding Queries
+
+1. Add your query to `src/API/queries.ts`:
+   ```typescript
+   import { gql } from '@apollo/client';
+
+   export const GET_LEAGUES = gql\`
+     query GetLeagues {
+       leagues {
+         id
+         name
+       }
+     }
+   \`;
+   ```
+
+2. Run codegen to generate typed hooks:
+   ```bash
+   npm run codegen
+   ```
+
+3. Use the generated hook in your component:
+   ```typescript
+   import { useGetLeaguesQuery } from '../_generated/graphql';
+
+   function LeagueList() {
+     const { data, loading, error } = useGetLeaguesQuery();
+     // ...
+   }
+   ```
+
+## Deployment
+
+### Web Deployment (Expo Hosting)
+
+```bash
+# Build for web
+npx expo export --platform web
+
+# Deploy to Expo
+eas deploy
+```
+
+### EAS Build
+
+```bash
+# Development build
+eas build --platform web --profile development
+
+# Production build
+eas build --platform web --profile production
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `EXPO_PUBLIC_API_URL` | GraphQL API endpoint | `http://localhost:4000/graphql` |
+| `EXPO_PUBLIC_APP_VARIANT` | App variant | `development` |
+
+## Related Documentation
+
+- [GMF WebApp Architecture](../../resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md)
+- [GMF Fullstack Workflow](../../resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md)
+- [Centralized Type System](../../resources/gql-mcp-fullstack-code-designer/docs/CENTRALIZED_TYPE_SYSTEM.md)

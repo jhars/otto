@@ -1,0 +1,45 @@
+create a migration to the "Drafts" psql Table with the following columns:
+
+	{
+
+		seasonId: UUID, //-> (ref: Season)
+		teamCount: NUMBER/INT, //-> cannot be null/required
+		targetLeague: ENUM("PLL", "NLL", "NCAA"), //-> cannot be null/required
+		teamLetterMapId: UUID, //-> ref: TeamLetterMap
+		timeOfLastPick: DATETIME, //-> allowNull: true
+		complete: BOOLEAN, //-> cannot be null/required; default: false
+
+	}
+
+Update the associated model (draft.js), and any others afftected by these changes, to reflect the database table "Draft".
+
+
+
+create a new psql table migration for the following model:
+
+	{
+		targetLeague: ENUM("PLL","NLL")
+		year: ENUM("2024-2025","2025","2025-2026","2026","2026-2027"),
+		seasonId: ID (ref: Season)
+		leagueId: number/int (ref: Leage),
+		
+		teamA: number/int (ref: Team), 
+		teamB: number/int (ref: Team), 
+		teamC: number/int (ref: Team),
+		teamD: number/int (ref: Team),
+
+		teamE?: number/int (ref: Team),
+		teamF?: number/int (ref: Team),
+		teamG?: number/int (ref: Team),
+		teamH?: number/int (ref: Team),
+		teamI?: number/int (ref: Team),
+		teamJ?: number/int (ref: Team),
+		teamK?: number/int (ref: Team),
+		teamL?: number/int (ref: Team)
+	}
+
+Create an associated model for the database table "TeamLetterMap"the database/models
+
+
+
+

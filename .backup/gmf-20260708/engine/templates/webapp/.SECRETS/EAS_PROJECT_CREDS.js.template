@@ -1,0 +1,7 @@
+// EAS Project Credentials
+// This file contains Expo/EAS project identifiers
+// DO NOT commit this file to version control
+
+export const EAS_PROJECT_ID = "${EAS_PROJECT_ID}";
+export const PROJECT_SLUG = "${APP_NAME}";
+export const OWNER = "${OWNER}";

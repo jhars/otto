@@ -1,0 +1,35 @@
+import React from 'react';
+import { SchemaVisualizer } from '../../_components/SchemaVisualizer';
+
+/**
+ * Default Schema for New WebApps
+ *
+ * This screen displays the GraphQL schema that this webapp ACTUALLY uses.
+ *
+ * When this app starts invoking GraphQL queries/mutations:
+ * 1. Add them to src/API/queries.ts
+ * 2. Update APP_SCHEMA below to reflect only what this app ACTUALLY invokes
+ * 3. Remove the placeholder entries
+ *
+ * The goal: Show ONLY the functional schema (queries/mutations/types invoked by this app)
+ */
+const APP_SCHEMA = {
+  queries: [],
+  mutations: [],
+  types: [
+    {
+      name: 'GettingStarted',
+      kind: 'INFO',
+      description: 'This app has no GraphQL operations yet. Add queries to src/API/queries.ts and update this schema.',
+      fields: [
+        { name: 'step1', type: 'Add queries to src/API/queries.ts' },
+        { name: 'step2', type: 'Run npm run codegen' },
+        { name: 'step3', type: 'Update APP_SCHEMA in this file' },
+      ],
+    },
+  ],
+};
+
+export function Screen2Screen() {
+  return <SchemaVisualizer schemaData={APP_SCHEMA} />;
+}

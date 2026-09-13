@@ -1,0 +1,84 @@
+# Debugging ${APP_DISPLAY_NAME} in Cursor
+
+This webapp has been configured for debugging in Cursor with the same patterns used for the client application.
+
+## Available Debug Configurations
+
+Open the "Run and Debug" panel in Cursor (Cmd+Shift+D) to see these configurations:
+
+### WebApp Configurations
+
+1. **🟢 WebApp: ${APP_NAME}**
+   - Launches the webapp on port ${APP_PORT}
+   - Auto-opens browser at http://localhost:${APP_PORT}
+   - Attaches debugger to the Metro bundler
+   - Kills any existing process on port ${APP_PORT} before starting
+
+2. **🟢 Attach to WebApp Metro**
+   - Attaches to an already-running webapp Metro bundler
+   - Use this if you started the webapp manually
+
+### Full Stack Configurations
+
+3. **🟢 WebApp + Server (Debug)**
+   - Starts both the GraphQL server and this webapp
+   - Allows debugging both server and client code
+   - Most common configuration for full-stack development
+
+## Tasks
+
+Available in "Terminal > Run Task..." (Cmd+Shift+P):
+
+- **▶️ Start ${APP_NAME}** - Start the webapp
+- **🔄 Restart ${APP_NAME}** - Kill and restart the webapp
+- **WebApp: Kill ${APP_NAME}** - Stop the webapp process
+- **WebApp: Kill All Ports** - Stop all webapp processes on ports 3000-2990
+- **WebApp: Codegen Watch ${APP_NAME}** - Start GraphQL codegen in watch mode
+
+## Killing Webapp Processes
+
+### From Command Line
+
+Kill all webapp ports (3000 down to 2990):
+```bash
+bash resources/gql-mcp-fullstack-code-designer/scripts/kill-webapp-ports.sh
+```
+
+Kill specific port:
+```bash
+lsof -ti:${APP_PORT} | xargs kill -9
+```
+
+### From Cursor
+
+1. Run Task: "WebApp: Kill All Ports" or "WebApp: Kill ${APP_NAME}"
+2. Or use the postDebugTask (runs automatically when stopping debug session)
+
+## Breakpoints
+
+Set breakpoints in:
+- `App.tsx` - Main app component
+- `src/Screen1/_views/_screens/Screen1Screen.tsx` - Screen components
+- `src/_navigation/DrawerNavigator.tsx` - Navigation logic
+
+The debugger will pause at breakpoints and allow you to:
+- Inspect variables
+- Step through code
+- Evaluate expressions in the debug console
+
+## GraphQL Codegen
+
+To generate TypeScript types from GraphQL queries:
+
+1. Make sure the server is running on port 4000
+2. Run Task: "WebApp: Codegen Watch ${APP_NAME}"
+   - Or in terminal: `npm run codegen:watch`
+
+This will watch for changes in `src/API/queries.ts` and regenerate types automatically.
+
+## Tips
+
+- Use the integrated terminal (Ctrl+`) to see webapp logs
+- Metro bundler hot-reloads on file changes
+- Check browser console (F12) for runtime errors
+- GraphQL errors appear in both terminal and browser console

@@ -1,0 +1,338 @@
+GMF Universal Data-Pipeline Prompt:
+
+GMF Extension: Universal Data Pipeline Integration
+Vision
+Transform GMF from a code generator into an intelligent, learning data pipeline system that understands the complete flow: Figma Design ↔ React Native UI ↔ GraphQL Operations ↔ Apollo Resolvers ↔ Sequelize Models ↔ PostgreSQL Tables
+
+Architecture Overview
+The data pipeline has 5 interconnected layers:
+
+Design Layer (Figma)
+Presentation Layer (React Native components)
+Data Layer (GraphQL operations)
+Business Logic Layer (Resolvers)
+Persistence Layer (Database models/tables)
+Each layer should:
+
+Generate code for adjacent layers
+Validate consistency across layers
+Learn patterns from existing code
+Suggest optimizations (like Promise.all for queries)
+---
+
+Phase 1: Document Current State & Learnings
+Create /resources/gql-mcp-fullstack-code-designer/docs/DATA_PIPELINE.md
+
+Document:
+1.1 Performance Learnings
+
+Sequential vs parallel query patterns
+Debugger overhead analysis
+When to use Promise.all (N player queries scenario)
+Database connection pooling implications
+Real metrics: 360ms → 30ms improvement example
+1.2 Cross-IDE Development Setup
+
+VSCode for server (no debugger overhead)
+Cursor for GMF/client (maintains context)
+Shared log files (.shared-logs/)
+Status synchronization (server-status.json)
+1.3 Current GMF Capabilities
+
+Database: Sequelize migrations + models
+Server: GraphQL schema + resolvers
+Client: Operations + React Native components
+Figma: Design extraction + code-to-Figma reverse engineering
+1.4 Identified Gaps
+
+No automated performance optimization suggestions
+No pattern learning from existing codebase
+Limited bi-directional sync
+No validation across layers
+Manual debugger management
+---
+
+Phase 2: Data Pipeline Specification
+Create /resources/gql-mcp-fullstack-code-designer/docs/PIPELINE_SPEC.md
+
+2.1 Layer Definitions
+Design Layer (Figma)
+
+Input: Figma design file
+Output: Component structure, styling, layout data
+Tools: figma-api, design extractors
+Generates: React Native component scaffolds
+Presentation Layer (React Native)
+
+Input: Component requirements, GraphQL operations
+Output: Functional components with hooks
+Tools: Component templates, style generators
+Generates: GraphQL queries/mutations, resolver requirements
+Consumes: GraphQL operation results
+Data Layer (GraphQL)
+
+Input: Data requirements from UI, schema from DB
+Output: Typed operations (queries, mutations, subscriptions)
+Tools: graphql-codegen, type generators
+Generates: Resolver interfaces
+Validates: Against database schema
+Business Logic Layer (Resolvers)
+
+Input: GraphQL schema, database models
+Output: Resolver functions
+Tools: Resolver templates, optimization analyzers
+Generates: Database queries
+Optimizes: Query patterns (detects N+1, suggests Promise.all)
+Persistence Layer (Database)
+
+Input: Data model requirements
+Output: Sequelize models, migrations
+Tools: Migration generators, model builders
+Generates: GraphQL type definitions
+Validates: Referential integrity
+2.2 Bi-Directional Flow
+Forward (Design → DB):
+
+Figma → Component → GraphQL Op → Resolver → Model → Table
+
+Reverse (DB → Design):
+
+Table → Model → Schema → Operation → Component → Figma Export
+
+2.3 Validation Rules
+UI component data requirements must match available GraphQL operations
+GraphQL operations must have corresponding resolvers
+Resolvers must map to existing database models
+Database foreign keys must have GraphQL relationships
+Type safety across all layers
+---
+
+Phase 3: Integrate Developer Environment Learnings
+Update /resources/gql-mcp-fullstack-code-designer/src/tools/devEnvironment.js
+
+3.1 Add Development Environment Tools
+New MCP Tools:
+
+// tools/devEnvironment.js
+{
+  name: "check_dev_environment",
+  description: "Analyze development environment and suggest optimizations",
+  returns: {
+    server: { ide: "vscode|cursor", debuggerAttached: boolean, port: number },
+    client: { ide: "vscode|cursor", debuggerAttached: boolean, port: number },
+    recommendations: []
+  }
+}
+
+{
+  name: "optimize_dev_setup",
+  description: "Configure optimal IDE split for performance",
+  parameters: { preferredSetup: "split|unified|auto" }
+}
+
+{
+  name: "measure_query_performance",
+  description: "Analyze GraphQL resolver performance and suggest optimizations",
+  parameters: { resolverName: string, sampleSize: number }
+}
+3.2 Debugger Management Integration
+Detect when debugger overhead is impacting performance
+Suggest VSCode split setup automatically
+Create .shared-logs/ on first run
+Generate server-status.json for monitoring
+---
+
+Phase 4: Pattern Learning System
+Create /resources/gql-mcp-fullstack-code-designer/src/analyzer/patternLearning.js
+
+4.1 Codebase Analysis
+Scan existing code for patterns:
+
+// Analyze resolver patterns
+{
+  sequential_queries: {
+    count: 15,
+    locations: ["rosterHelpers.mts:303", ...],
+    avgTime: "360ms",
+    optimization: "use Promise.all",
+    impact: "12x faster"
+  },
+  
+  n_plus_1_queries: {
+    count: 3,
+    locations: ["teamHelpers.mts:120", ...],
+    fix: "add include[] or dataloader"
+  },
+  
+  component_patterns: {
+    listItems: { count: 45, template: "FlatList pattern" },
+    forms: { count: 23, template: "Formik + Yup pattern" },
+    navigation: { count: 12, template: "Stack navigator pattern" }
+  }
+}
+4.2 Interactive Learning
+When generating new code, prompt:
+
+"I detected you have 45 similar list components. Should I:
+1. Use your existing FlatList pattern
+2. Create a new pattern
+3. See examples of both"
+4.3 Session Memory
+Store decisions in session state:
+
+{
+  patterns: {
+    listRendering: "flatlist-optimized",
+    queryStrategy: "parallel-promise-all",
+    errorHandling: "apollo-error-link"
+  },
+  preferences: {
+    styling: "tailwind-rn",
+    stateManagement: "apollo-cache",
+    testingFramework: "jest"
+  }
+}
+---
+
+Phase 5: Enhanced GMF Workflow with Pipeline Awareness
+Update core GMF tools to be pipeline-aware.
+
+5.1 Enhanced Feature Generation
+When starting a feature, analyze entire pipeline:
+
+// Current: gmf generates DB → Server → Client
+
+// Enhanced:
+{
+  featureName: "Team Roster",
+  pipelineAnalysis: {
+    designExists: true,  // Found in Figma
+    uiPattern: "list-with-detail",
+    dataComplexity: "high",  // 12 related entities
+    queryOptimization: "parallel-recommended",  // Detected N player fetches
+    existingPatterns: ["similar to Team Schedule feature"],
+    suggestedApproach: "reuse TeamSchedule component pattern"
+  }
+}
+5.2 Smart Code Generation
+// Before generating resolver:
+- Analyze: "Will this query fetch multiple entities?"
+- Detect: "Are they independent?"
+- Suggest: "Use Promise.all for 12x performance boost"
+- Generate: Optimized parallel version
+
+// Before generating component:
+- Analyze: "Similar to 3 existing components"
+- Extract: Common pattern
+- Suggest: "Reuse LoadingList HOC?"
+- Generate: Consistent with codebase
+5.3 Cross-Layer Validation
+{
+  name: "validate_pipeline",
+  description: "Validate consistency across all layers",
+  checks: [
+    "UI data requirements match GraphQL schema",
+    "GraphQL operations have resolvers",
+    "Resolvers use existing models",
+    "Database relationships have GraphQL types",
+    "Type safety end-to-end"
+  ]
+}
+---
+
+Phase 6: New MCP Commands
+Add to GMF's tool registry:
+
+6.1 Pipeline Commands
+// Start with pipeline analysis
+"@gmf pipeline analyze"
+→ Scans entire codebase for patterns, issues, optimizations
+
+// Generate with pipeline context
+"@gmf pipeline generate roster-feature"
+→ Uses learned patterns, suggests optimizations, validates across layers
+
+// Optimize existing feature
+"@gmf pipeline optimize team-schedule"
+→ Analyzes queries, suggests Promise.all, updates resolvers
+
+// Sync layers
+"@gmf pipeline sync"
+→ Ensures DB schema matches GraphQL, GraphQL matches UI components
+6.2 Learning Commands
+"@gmf learn patterns"
+→ Scans codebase, builds pattern library
+
+"@gmf learn from [file]"
+→ Extracts patterns from specific file
+
+"@gmf remember [decision]"
+→ Stores preference for future generations
+---
+
+Implementation Phases
+Phase 1: Foundation (Week 1)
+✓ Document current learnings
+✓ Create DATA_PIPELINE.md
+✓ Create PIPELINE_SPEC.md
+Phase 2: Developer Environment Integration (Week 1-2)
+Add devEnvironment tools
+Integrate debugger detection
+Create shared logs system
+Add performance measurement
+Phase 3: Pattern Learning (Week 2-3)
+Build codebase analyzer
+Implement pattern detection
+Add session memory system
+Create interactive prompts
+Phase 4: Enhanced Generation (Week 3-4)
+Update existing GMF tools with pipeline awareness
+Add cross-layer validation
+Implement optimization suggestions
+Add bi-directional sync
+Phase 5: New Commands & Polish (Week 4)
+Add pipeline commands
+Add learning commands
+Create comprehensive examples
+Write usage documentation
+---
+
+File Structure
+/resources/gql-mcp-fullstack-code-designer/
+├── docs/
+│   ├── DATA_PIPELINE.md          # NEW - Pipeline concepts
+│   ├── PIPELINE_SPEC.md          # NEW - Technical spec
+│   ├── OPTIMIZATION_PATTERNS.md  # NEW - Performance patterns
+│   └── DEV_ENVIRONMENT.md        # NEW - IDE setup guide
+├── src/
+│   ├── analyzer/
+│   │   ├── patternLearning.js    # NEW - Learn from codebase
+│   │   ├── performanceAnalyzer.js # NEW - Detect N+1, etc.
+│   │   └── pipelineValidator.js  # NEW - Cross-layer validation
+│   ├── tools/
+│   │   ├── devEnvironment.js     # NEW - IDE/debugger tools
+│   │   ├── pipelineTools.js      # NEW - Pipeline commands
+│   │   └── learningTools.js      # NEW - Learning commands
+│   └── state/
+│       └── patternMemory.js      # NEW - Store learned patterns
+└── templates/
+    └── optimized/
+        ├── parallelResolver.js   # NEW - Promise.all template
+        └── optimizedComponent.js # NEW - Performance patterns
+---
+
+Success Metrics
+Performance: Automatically detect and fix N+1 queries
+Consistency: Cross-layer validation catches mismatches
+Learning: Reuses patterns from existing code
+Developer Experience: Suggests IDE optimizations
+Bi-directional: Can go Figma→DB or DB→Figma
+Intelligence: Remembers preferences across sessions
+---
+
+Next Steps
+Review and approve this plan
+Start Phase 1: Create documentation
+Implement incrementally, testing each phase
+Gather feedback on pattern learning accuracy
+Refine based on real-world usage

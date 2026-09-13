@@ -1,0 +1,1 @@
+1) do not run any git commands your self whitout checking with me first, i  will approve some that you can use (like status checks), but do not pull, push, add, commit, rebase, merge, cherrypick (or any other opertion that chagnes the structure of the git repository locally or remotely)

@@ -1,0 +1,12 @@
+For the client and server tree map... Remove the file extension names from all the file names, Remove any auto-generated files like GraphQL.tsx, and any index files. You can also ignore any resolver.mts (leave them out of the diagram) files for this diagram, since all of that is schemed out with mutations, queries, and subscriptions anyway. Also provide a key for which colors mean for which file types.
+
+One thing you can do for all four diagrams that you've just been editing, Make sure that any auto-generated folders or files are not part of the diagram. and then update all of them all together and let me know what you get.
+
+next,
+Let's bring back the pause play button logic on the draft screen, Make sure that the implementation doesn't interfere with the actual draft working. It should be more of a dev tool than anything else.Though we might make it available if you're the commissioner for the draft.but I would like to be able to pause and then read then play the draft from that screen, But implemented in a safer way so it doesn't affect the already functional production code.
+
+first, Let's add a toggle right under the search bar of the draft screen.that when toggled on only shows eligible players for your roster.When toggled off, it will show all available players for the player draft pool.
+
+We need to create the same logic for the NLL draft that we did for the PLL Draft. That means the auto pick best player at clock expire functionality needs to work similarly, But the logic should be different because the positions and the eligible players are different as well.
+--
+It looks like the draft roster screen is not working for the NLL (target leasgue/draft). ive been using with NLL as the target league.We fixed this similarly for the PLL draft about a week ago.It's probably related to the file restructure, so take a look and see what you find. We may never have actually implemented the NLL roster type on the draftroster screen.tsx

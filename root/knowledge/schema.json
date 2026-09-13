@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://otto.dev/knowledge/catalog.schema.json",
+  "title": "Otto Knowledge Catalog",
+  "description": "Schema for root/knowledge/catalog.json — the pattern-agnostic, app-agnostic catalog of real tech-stack knowledge. Each entry records versions, packages/tools, and short descriptions of a technology we have worked with. This knowledge is the raw material used to compose pattern presets.",
+  "type": "object",
+  "required": ["version", "stacks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "description": "Catalog format version." },
+    "updatedAt": { "type": "string", "description": "Date the catalog was last updated (YYYY-MM-DD)." },
+    "description": { "type": "string" },
+    "stacks": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/stack" }
+    }
+  },
+  "definitions": {
+    "stack": {
+      "type": "object",
+      "required": ["id", "name", "role", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "Stable slug (kebab-case). Should match the tech id used in the detector registry when one exists." },
+        "name": { "type": "string", "description": "Human-readable name." },
+        "role": {
+          "type": "string",
+          "description": "Typical taxonomy role slot this tech fills.",
+          "enum": ["client", "server", "webApps", "database", "shared", "tooling", "infra"]
+        },
+        "platform": {
+          "type": ["string", "null"],
+          "description": "For client techs: the non-web-browser target class.",
+          "enum": ["desktop", "mobile", null]
+        },
+        "category": {
+          "type": "string",
+          "description": "Free-form family, e.g. app-framework, web-framework, backend-cms, orm, ui, build-tool."
+        },
+        "summary": { "type": "string", "description": "1-2 sentence description of what the stack is." },
+        "versionsSeen": {
+          "type": "array",
+          "description": "Versions observed in real codebases.",
+          "items": { "type": "string" }
+        },
+        "markers": {
+          "type": "array",
+          "description": "Recognition markers (files/deps) — cross-references the detector registry.",
+          "items": { "type": "string" }
+        },
+        "packages": {
+          "type": "array",
+          "description": "Packages and tools that make up this stack.",
+          "items": {
+            "type": "object",
+            "required": ["name", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": ["string", "null"], "description": "Observed version/range, or null if not yet captured." },
+              "description": { "type": "string", "description": "One, at most two, sentences on what the tool is for." }
+            }
+          }
+        },
+        "firstCataloged": { "type": "string" },
+        "lastUpdated": { "type": "string" },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "practices": { "$ref": "#/definitions/practices" }
+      }
+    },
+    "practices": {
+      "type": "object",
+      "description": "Prescriptive layer: how otto should build in this tech. Consumed by the synthesized (virtual) adapter to map the IR to concrete code and to hand the agent best-practice directives. Inventory fields above describe WHAT the tech is; this block describes HOW we build with it.",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "type": "array",
+          "description": "Primary language(s) code is authored in for this tech.",
+          "items": { "type": "string" }
+        },
+        "irTypeMap": {
+          "type": "object",
+          "description": "Maps abstract IR field tokens (ID_UUID, STRING, FK_UUID, ...) to the concrete type string used in this stack. Any subset of the 12 IR tokens; the synthesizer falls back to a generic map for anything missing.",
+          "additionalProperties": { "type": "string" }
+        },
+        "layout": {
+          "type": "object",
+          "description": "Per-role file plan the synthesizer proposes. Keyed by taxonomy role (client/server/webApps). Path/purpose strings may use {{PascalEntity}}, {{camelEntity}}, {{kebabEntity}}, {{pluralKebabEntity}} tokens.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "featureDir": { "type": "string" },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["path", "purpose"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": { "type": "string", "description": "Suggested path (relative to the role slot) for a file the agent should author." },
+                    "purpose": { "type": "string", "description": "What the agent should put in this file." }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "conventions": {
+          "type": "array",
+          "description": "Idiomatic structural/style conventions for this tech (folder layout, naming, component style).",
+          "items": { "type": "string" }
+        },
+        "directives": {
+          "type": "array",
+          "description": "Best-practice directives handed to the agent when authoring code (the virtual adapter emits a plan + these, not concrete code).",
+          "items": { "type": "string" }
+        },
+        "mcpPrinciples": {
+          "type": "array",
+          "description": "How to drive the agnostic MCP engine (IR tools) for this tech.",
+          "items": { "type": "string" }
+        },
+        "commands": {
+          "type": "object",
+          "description": "Common shell commands for this tech (dev/build/test/codegen).",
+          "additionalProperties": { "type": "string" }
+        },
+        "source": {
+          "type": "string",
+          "description": "Provenance of this practices block.",
+          "enum": ["curated", "synthesized", "learned-local"]
+        }
+      }
+    }
+  }
+}

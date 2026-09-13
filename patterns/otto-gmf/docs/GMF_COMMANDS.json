@@ -1,0 +1,236 @@
+{
+  "_instructions": "Edit the COMMAND_REGISTRY.json instead. This file is auto-generated for backward compatibility.",
+  "commands": [
+    {
+      "currentName": "/gmf-plan",
+      "newName": null,
+      "memoryId": "12229910",
+      "description": "Enter plan mode - analyze requests, outline changes across all layers, present structured plan without executing"
+    },
+    {
+      "currentName": "/gmf-context",
+      "newName": null,
+      "memoryId": "12762005",
+      "description": "Display documentation inventory and show which docs are relevant for each command"
+    },
+    {
+      "currentName": "/gmf-save-plan",
+      "newName": null,
+      "memoryId": null,
+      "description": "Save the current build plan to resources/active-build-plans"
+    },
+    {
+      "currentName": "/gmf-build-plan",
+      "newName": null,
+      "memoryId": null,
+      "description": "Execute a saved build plan from resources/active-build-plans/. Reads the plan file, runs the implementation, then offers to archive the completed plan."
+    },
+    {
+      "currentName": "/gmf-fullstack",
+      "newName": null,
+      "memoryId": null,
+      "description": "Build or update a full-stack data-pipeline feature (server resolver + client hook)"
+    },
+    {
+      "currentName": "/gmf-fullstack-chore",
+      "newName": null,
+      "memoryId": "12860449",
+      "description": "Minor cross-layer changes that need fullstack context but aren't data-pipeline work"
+    },
+    {
+      "currentName": "/gmf-server-new",
+      "newName": null,
+      "memoryId": "12762689",
+      "description": "Create NEW server-side code (database tables, models, GraphQL types/resolvers)"
+    },
+    {
+      "currentName": "/gmf-server-update",
+      "newName": null,
+      "memoryId": "12762696",
+      "description": "Update EXISTING server code in <server-root>"
+    },
+    {
+      "currentName": "/gmf-server",
+      "newName": null,
+      "memoryId": null,
+      "description": "Reference to the main GMF app on the server (<server-root>) - orients to server context for general server work"
+    },
+    {
+      "currentName": "/gmf-staging",
+      "newName": null,
+      "memoryId": null,
+      "description": "Reference to the staging instance of the application (AWS or other cloud host for hosting the staging server)"
+    },
+    {
+      "currentName": "/gmf-devOps",
+      "newName": null,
+      "memoryId": null,
+      "description": "Deploy mobile clients (iOS/Android), server, or webApps to app stores or hosting environments"
+    },
+    {
+      "currentName": "/gmf-client-new",
+      "newName": null,
+      "memoryId": "12762683",
+      "description": "Create NEW client-side code (React Native components, screens, hooks, features)"
+    },
+    {
+      "currentName": "/gmf-client-ui-update",
+      "newName": null,
+      "memoryId": "12762694",
+      "description": "Update EXISTING client UI code in <client-root>"
+    },
+    {
+      "currentName": "/gmf-client-chore",
+      "newName": null,
+      "memoryId": null,
+      "description": "Perform client-side maintenance tasks (cleanup, refactoring, dependencies, organization)"
+    },
+    {
+      "currentName": "/gmf-webApp-createNewApplication",
+      "newName": null,
+      "memoryId": null,
+      "description": "Create a NEW web application in /webApps with project scaffolding, GraphQL codegen setup, and shared type integration"
+    },
+    {
+      "currentName": "/gmf-webApp-new-feature",
+      "newName": null,
+      "memoryId": null,
+      "description": "Create NEW feature code within an existing webApp (React components, pages, hooks, GraphQL queries)"
+    },
+    {
+      "currentName": "/gmf-webApp-update-feature",
+      "newName": null,
+      "memoryId": null,
+      "description": "Update EXISTING feature code within a webApp"
+    },
+    {
+      "currentName": "/gmf-webApp",
+      "newName": null,
+      "memoryId": null,
+      "description": "General-purpose webApp work (maintenance, chores, organization, configuration)"
+    },
+    {
+      "currentName": "/gmf-webApp-chore",
+      "newName": null,
+      "memoryId": null,
+      "description": "Perform webApp maintenance tasks (cleanup, refactoring, dependencies, organization) in /webApps"
+    },
+    {
+      "currentName": "/gmf-debug-webApp",
+      "newName": null,
+      "memoryId": null,
+      "description": "Debug issues in webApp code using hypothesis workflow, browser dev tools, and GraphQL network tracing"
+    },
+    {
+      "currentName": "/gmf-debug",
+      "newName": null,
+      "memoryId": null,
+      "description": "Debug fullstack issues using hypothesis workflow and traceId correlation"
+    },
+    {
+      "currentName": "/gmf-debug-client",
+      "newName": null,
+      "memoryId": null,
+      "description": "Debug client-side issues in React Native app"
+    },
+    {
+      "currentName": "/gmf-debug-server",
+      "newName": null,
+      "memoryId": null,
+      "description": "Debug server-side issues in GraphQL resolvers"
+    },
+    {
+      "currentName": "/gmf-design",
+      "newName": null,
+      "memoryId": null,
+      "description": "Figma design-to-code or code-to-design workflows"
+    },
+    {
+      "currentName": "/gmf-migrate-approve",
+      "newName": null,
+      "memoryId": "12229953",
+      "description": "Approve and run previously suggested database migration(s)"
+    },
+    {
+      "currentName": "/gmf-preflight-check",
+      "newName": null,
+      "memoryId": null,
+      "description": "Clean up development environment"
+    },
+    {
+      "currentName": "/gmf-seed-data",
+      "newName": null,
+      "memoryId": "13023395",
+      "description": "Create scripts to seed the database with test data for specific application states"
+    },
+    {
+      "currentName": "/gmf-tooling",
+      "newName": null,
+      "memoryId": "12761874",
+      "description": "Meta-level work on the GMF tool system itself (not the app)"
+    },
+    {
+      "currentName": "/gmf-KB",
+      "newName": null,
+      "memoryId": null,
+      "description": "Add or update universal GMF Knowledge Base (GMFKB) documentation in docs/kb/"
+    },
+    {
+      "currentName": "/gmf-sync",
+      "newName": null,
+      "memoryId": null,
+      "description": "Sync GMF commands across Cursor, local Claude, and other agents using the GMF extension"
+    },
+    {
+      "currentName": "/gmf-inprocess",
+      "newName": null,
+      "memoryId": "12928724",
+      "description": "Inject new context into a current or recent process that changes how the work should be done"
+    },
+    {
+      "currentName": "/gmf-general",
+      "newName": null,
+      "memoryId": null,
+      "description": "General GMF assistance - routes to appropriate command based on task"
+    },
+    {
+      "currentName": "/gmf-new",
+      "newName": null,
+      "memoryId": null,
+      "description": "Create a new feature - alias for gmf-fullstack with new feature focus"
+    },
+    {
+      "currentName": "/gmf-update",
+      "newName": null,
+      "memoryId": null,
+      "description": "Update an existing feature - alias for gmf-fullstack with update focus"
+    },
+    {
+      "currentName": "/gmf-chore",
+      "newName": null,
+      "memoryId": null,
+      "description": "Maintenance and cleanup tasks"
+    },
+    {
+      "currentName": "/gmf-reorganize",
+      "newName": null,
+      "memoryId": null,
+      "description": "Reorganize code structure and file organization"
+    },
+    {
+      "currentName": "/throttle-example",
+      "newName": null,
+      "memoryId": null,
+      "description": "Capture a throttle training example - indicate which model tier handled a task and the outcome for model selector learning",
+      "isUtilityCommand": true,
+      "dataRepository": "ai-model-throttle"
+    }
+  ],
+  "_meta": {
+    "indexFile": "resources/docs/GMF_CONTEXT_INDEX.md",
+    "rootMemoryId": "12762002",
+    "rootMemoryDescription": "The master memory that triggers reading GMF_CONTEXT_INDEX.md for ANY /gmf-* command",
+    "lastUpdated": "May 16, 2026",
+    "generatedFrom": "COMMAND_REGISTRY.json"
+  }
+}

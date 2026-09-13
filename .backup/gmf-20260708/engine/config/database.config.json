@@ -1,0 +1,21 @@
+{
+  "database": {
+    "type": "postgresql",
+    "adapter": "postgres-app",
+    "connection": {
+      "host": "localhost",
+      "port": 5432,
+      "database": "${DB_NAME}",
+      "user": "${DB_USER}",
+      "password": "${DB_PASSWORD}"
+    },
+    "management": {
+      "startCommand": "open -a Postgres",
+      "stopCommand": "osascript -e 'tell application \"Postgres\" to quit'",
+      "statusCommand": "pg_isready -h localhost -p 5432",
+      "processCheck": "pgrep -x \"Postgres\"",
+      "hungTimeout": 30000
+    }
+  }
+}
+

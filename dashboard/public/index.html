@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>otto — system dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">otto</span>
+      <span class="tag">system dashboard</span>
+    </div>
+    <div class="project" id="project-meta">
+      <span id="project-name">loading…</span>
+      <span class="sep">·</span>
+      <span id="project-pattern" class="pill">—</span>
+      <span id="project-git" class="pill pill-dim">git: —</span>
+    </div>
+    <div class="controls">
+      <span class="legend"><i class="dot dot-on"></i>on</span>
+      <span class="legend"><i class="dot dot-connected"></i>connected</span>
+      <span class="legend"><i class="dot dot-off"></i>off</span>
+      <span class="legend"><i class="dot dot-unknown"></i>unknown</span>
+      <button id="refresh" class="btn">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="system" id="tab-system">System</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="architecture" id="tab-architecture">Architecture Diagram</button>
+  </nav>
+
+  <main id="view-system" class="view" data-view="system">
+    <section class="panel">
+      <h2>System chart <span class="muted" id="status-time"></span></h2>
+      <div id="system-grid" class="grid">
+        <div class="placeholder">Loading system…</div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2>Engine logs <span class="muted">.otto/events.log</span>
+          <label class="filter"><input type="checkbox" id="errors-only" /> errors only</label>
+        </h2>
+        <div id="logs" class="logs">
+          <div class="placeholder">Waiting for engine events…</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Data transactions <span class="pill pill-dim">placeholder</span></h2>
+        <div id="transactions" class="transactions">
+          <div class="placeholder">Transaction capture is not implemented yet — graphical placeholder.</div>
+          <div class="tx-skeleton"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <main id="view-architecture" class="view" data-view="architecture" hidden>
+    <section class="panel">
+      <h2>Architecture Diagram</h2>
+      <p class="muted" id="arch-caption">From the tech-stack network architecture written at detect / init.</p>
+      <div id="arch-canvas" class="arch-canvas">
+        <div class="placeholder">Loading architecture…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="conn-state">connecting…</span>
+    <span class="sep">·</span>
+    <span class="muted">otto dashboard · data-first, layout later</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

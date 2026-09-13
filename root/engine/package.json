@@ -1,0 +1,27 @@
+{
+  "name": "otto-engine",
+  "version": "0.1.0",
+  "description": "Otto — a language-agnostic MCP coding engine. Drives a stack-neutral IR and delegates code emission to a stack adapter selected by otto.config.json.",
+  "main": "src/index.js",
+  "type": "module",
+  "bin": {
+    "otto-engine": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check": "for f in $(find src -name '*.js'); do node --check \"$f\" || exit 1; done && echo 'all files ok'"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "code-generator",
+    "agnostic",
+    "otto"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "uuid": "^11.1.0"
+  }
+}

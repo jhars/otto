@@ -1,0 +1,79 @@
+import React, { createContext, useContext, useState } from 'react';
+import { TouchableOpacity, Text } from 'react-native';
+import { createDrawerNavigator } from '@react-navigation/drawer';
+import { Screen1Screen } from '../Screen1';
+import { Screen2Screen } from '../Screen2';
+import { Screen3Screen } from '../Screen3';
+
+// Context for drawer visibility toggle
+type DrawerContextType = {
+  isDrawerVisible: boolean;
+  toggleDrawer: () => void;
+};
+
+const DrawerContext = createContext<DrawerContextType>({
+  isDrawerVisible: true,
+  toggleDrawer: () => {},
+});
+
+export const useDrawerToggle = () => useContext(DrawerContext);
+
+// Hamburger menu button component
+function HamburgerButton() {
+  const { toggleDrawer } = useDrawerToggle();
+  return (
+    <TouchableOpacity onPress={toggleDrawer} style={{ paddingHorizontal: 16 }}>
+      <Text style={{ color: '#ffffff', fontSize: 24 }}>☰</Text>
+    </TouchableOpacity>
+  );
+}
+
+const Drawer = createDrawerNavigator();
+
+export function DrawerNavigator() {
+  const [isDrawerVisible, setIsDrawerVisible] = useState(true);
+
+  const toggleDrawer = () => {
+    setIsDrawerVisible((prev) => !prev);
+  };
+
+  return (
+    <DrawerContext.Provider value={{ isDrawerVisible, toggleDrawer }}>
+      <Drawer.Navigator
+        initialRouteName="Screen1"
+        screenOptions={{
+          // Dashboard-style: drawer visible by default, toggleable via hamburger
+          drawerType: isDrawerVisible ? 'permanent' : 'front',
+          headerStyle: {
+            backgroundColor: '#16213e',
+          },
+          headerTintColor: '#ffffff',
+          drawerStyle: {
+            backgroundColor: '#1a1a2e',
+            width: 220,
+          },
+          drawerActiveTintColor: '#4ade80',
+          drawerInactiveTintColor: '#888888',
+          overlayColor: 'transparent',
+          headerLeft: () => <HamburgerButton />,
+        }}
+      >
+        <Drawer.Screen
+          name="Screen1"
+          component={Screen1Screen}
+          options={{ title: 'Screen 1' }}
+        />
+        <Drawer.Screen
+          name="Screen2"
+          component={Screen2Screen}
+          options={{ title: 'Schema' }}
+        />
+        <Drawer.Screen
+          name="Screen3"
+          component={Screen3Screen}
+          options={{ title: 'Screen 3' }}
+        />
+      </Drawer.Navigator>
+    </DrawerContext.Provider>
+  );
+}

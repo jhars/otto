@@ -1,0 +1,22 @@
+also... lets creates a command called `/gmf-preflight-check`, that does the follwoing:
+
+- ensures all legacy processeses (associated wit hthe app) are not runnning, and if they are, kills/terminates them
+- provides a status of the PSQL DB
+- runs the tests and provides the results in, which include a summary and a list of each failoing file with a sublist of each indicividual failing test underneath, in the output of the terminal (but omits snaphots tests on client!! ..b/c they take too long, but you can provide a short analasys of the snapshots, which includes most recent results, plus a list of any files that have been changed since the last git commit which might affect whether or not a snapshot test results could change, dont dive too deep, but if you can do a "crawl" of the connected files that could affect how a component renders in a snapshot test, then i would like to save that information in the /production/resources/docs/ as anew .md file)
+- turns on PSQL database if it is not on, confirms connection, then makes sure that running the saved server Debugger commands do not attempt to stop or restart that connection (this may be a side-project so-to-speak, rewuiing you to look at Debugger processes and confirming they only stop/restart/start if the PSQL connection is not already available/up&running )
+
+
+there should be two additional variants for preflight check command:
+1) `/gmf-preflight-check-client` -- checking only the client processes
+	- it should make suire the simulators and metro processes are closed (looks at ports 8081 and any other possible ports required/used to run/build client)
+	- honestlyl, it should also clear dericed data and do the simimlar process for Android simulators when i am ready to work on those sims again, but lets save that task as a .md file in the /docs folder called CLIENT_DATA_CLEANERS_JH.md)
+2) `/gmf-preflight-check-server` -- checking only the server processes
+	- should make sure the `npm watch commands` are closed out and the server+debugger processes (port 400 mainly) are stoppped
+
+
+
+it should not really care about whetther PSQL is running or not, but should provide a status in the terminal output that describes the current state of the psql; dtabse and whether or not it will or should be started, restarted, or simply left running.
+
+
+*IMPORTANT NOTE*
+Be sure that the learnings and saved configurations for these preflight check commands are saved in the GMF extension folder.

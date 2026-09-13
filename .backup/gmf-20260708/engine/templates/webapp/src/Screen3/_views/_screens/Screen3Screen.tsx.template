@@ -1,0 +1,12 @@
+import React from 'react';
+import { View, Text } from 'react-native';
+import { styles } from '../_styles/Screen3Styles';
+
+export function Screen3Screen() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Screen 3</Text>
+      <Text style={styles.subtitle}>This is Screen 3 placeholder</Text>
+    </View>
+  );
+}

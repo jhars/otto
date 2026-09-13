@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.local
+*.log
+.DS_Store
+.gql-generator/
+
+# Config files with sensitive data
+gql-mcp-fullstack-code-designer.config.json
+gql-ai-generator.config.json
+*-token.json
+*-secret.json
+
+# Keep template
+!*.template.json
+
+# Session data
+.sessions/
+*.session
+

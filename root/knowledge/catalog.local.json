@@ -1,0 +1,7 @@
+{
+  "$schema": "./schema.json",
+  "version": 1,
+  "updatedAt": "2026-09-05",
+  "description": "LOCAL knowledge overlay — stacks/practices learned in this localized environment, not yet synced to the Otto Root Repo. Merged on top of catalog.json by loadCatalog.js. Promote to canonical + push upstream with `/otto-sync-kb` (tools/sync-kb.js).",
+  "stacks": []
+}

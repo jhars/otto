@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "gql-generator": {
+      "command": "node",
+      "args": ["resources/gql-mcp-fullstack-code-designer/src/index.js"],
+      "env": {
+        "FIGMA_API_TOKEN": "${FIGMA_API_TOKEN}"
+      }
+    }
+  }
+}
+
+
+
+

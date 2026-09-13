@@ -1,0 +1,57 @@
+Prompts For GMF Tooling+Apps:
+
+
+/gmf-tooling, Alpha Phase I-IV or V:
+
+The plan also needs to deploy a database to AWS. which the lax fan gmf app already does, But not in an automated way. So you need to figure out a way to automate the deployment process of an RDS PSQL database to an AWS EC2 instance, I think you also probably need to implement a load balancer, Correct security groups, and other server settings.
+
+
+
+CHECKS AND UNKNOWN PAYER OR PAYEE ANALYSIS:
+
+ new Drawer Screen  Unknown/Anonmous/Unverified Payees and Payers Transactions 
+
+ Deposits w/out a Description Analysis
+
+simlar to the data normalizing of data we've done so far, and to build on top of the data set we alrady have, we are going to deep dive focus-in on the unknown types of transactions, in order to analyze the unknown transactions together to identify patterns in the spending deposit, withdrawal, revenue behavior -- hopefully, we are also generating a rich dataset, which we can use for data-visualization in a later phase.
+
+
+All of the below tables should be in the format of type `UnknownTransaction`. which has column for "type" weith the folloiwing (expandable) enum value list:
+
+["REMOTRE ONLINE DEPOSITS", "DEPOSITS","WITHDRAWLS", "OTHER WITHDRAWALS", {$`...any other transaction without a description that identifies the vendor or payer`}]
+
+
+
+ENUM Category for:  ALL 'REMOTE ONLINE DEPOSITS' (and need to be vendor verified, so add a solumn for vendor verified and set it to false. also add a column for that db column in the new "Unown Transactions" drawer screen, which can be flipped from tru to false in hte UI.
+
+ENUM Category for trtansactions that just say 'Deposits'
+
+ENUM Category for...  "any transaction that is of an unknown recipiant or payer"
+
+(There are probably other description values that would fall under the category of unknown. So I want you to look at all of the descriptions. And if you cannot ascertain information about the vendor or payer, Then flag it as unknown, and attempt to assign it to an enum category or create a new one if it's the first of its kind.)
+
+
+
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+New drawer screen for "Checks Paid Analysis"
+
+"Checks Paid (outgoing from ECA) with Unknown Recipient"
+Checks Paid Analysis:
+Review all of the checks paid, get the check number, the description, if there is one, the date paid, and the amount, as well as a link or reference to the document it was found on, also get the account number and date range of the document, and the page number of the document, all of these data points shouls be columns in a psql databse table, called 'ChecksPaid'. Do not show the image of the checks on the checks paid analysis drawer screen. However, create a reference in the database table for checks paid, to the document where we can find the original check image scan if it does exist.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+New Drawer Screen: 
+CREADIT CARD PAYMENTS analaysius
+1 table for credit card payments - sums up all Credit card payments for different chase cards, especially with respect to the 1903 account or other accounts that pay for the collection of credit cards identified already in the DVRC dataset.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+ADD+REMOCVE CHIP FILTERS AI TOOL:
+Add functionality so that an Opus agent can look at a request from a user that wants to add an additional chip filter or sort chip functionality to the transactions drawer screen. You'll need a AI agent window, like a terminal window for Claude, that knows how to efficiently and minimalistically Generate code so that a user can implore client side chips for filtering and sorting. It is important that the user has limited capabilities to make changes to the app, So that adding a filter for sorting or filtering to the transaction page on the client side does not affect any of the code anywhere else in the application.

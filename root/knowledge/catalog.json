@@ -1,0 +1,633 @@
+{
+  "$schema": "./schema.json",
+  "version": 1,
+  "updatedAt": "2026-09-05",
+  "description": "Otto knowledge repository — the source of truth for real tech-stack knowledge (versions, packages, tools + short descriptions). Pattern-agnostic and app-agnostic: this is what we learn while working on any codebase, and the raw material we use to compose pattern presets. Run `node root/knowledge/generate.js` to regenerate the markdown views under stacks/ and INDEX.md.",
+  "stacks": [
+    {
+      "id": "tauri",
+      "name": "Tauri",
+      "role": "client",
+      "platform": "desktop",
+      "category": "app-framework",
+      "summary": "Rust-based toolkit for building small, fast, secure cross-platform desktop apps (Windows/macOS/Linux) with a web-tech frontend and a Rust backend.",
+      "versionsSeen": [
+        "2.6.2"
+      ],
+      "markers": [
+        "src-tauri/tauri.conf.json",
+        "src-tauri/Cargo.toml"
+      ],
+      "packages": [
+        {
+          "name": "@tauri-apps/api",
+          "version": "2.7.0",
+          "description": "JavaScript bindings that let the web frontend invoke Rust commands and call native OS APIs."
+        },
+        {
+          "name": "@tauri-apps/cli",
+          "version": "2.6.2",
+          "description": "Dev/build CLI that runs the app in development and packages platform installers."
+        },
+        {
+          "name": "tauri",
+          "version": "2.6.2",
+          "description": "Rust core crate: runtime, window management, IPC, and native integration (Tauri v2)."
+        },
+        {
+          "name": "tauri-build",
+          "version": "2.3.0",
+          "description": "Build-time Rust crate that runs codegen and embeds the app context during compilation."
+        },
+        {
+          "name": "wry",
+          "version": "0.52.1",
+          "description": "Rust cross-platform webview Tauri renders into (WebView2 on Windows)."
+        },
+        {
+          "name": "tao",
+          "version": "0.34.0",
+          "description": "Rust windowing/event-loop library (Tauri's winit fork) behind the app window."
+        },
+        {
+          "name": "@tauri-apps/plugin-sql",
+          "version": "2.3.0",
+          "description": "Frontend SQL plugin; this app preloads a local SQLite DB (sqlite:dealer_data.db)."
+        },
+        {
+          "name": "tauri-plugin-sql",
+          "version": "2.3.0",
+          "description": "Rust backend for the SQL plugin (sqlite feature)."
+        },
+        {
+          "name": "@tauri-apps/plugin-fs",
+          "version": "2.4.0",
+          "description": "Filesystem access plugin for the frontend."
+        },
+        {
+          "name": "@tauri-apps/plugin-http",
+          "version": "2.5.0",
+          "description": "HTTP client plugin for the frontend."
+        },
+        {
+          "name": "@tauri-apps/plugin-opener",
+          "version": "2.4.0",
+          "description": "Opens files/URLs with the OS default handler."
+        },
+        {
+          "name": "tauri-plugin-single-instance",
+          "version": "2.3.2",
+          "description": "Rust plugin enforcing a single running app instance."
+        },
+        {
+          "name": "react",
+          "version": "18.3.1",
+          "description": "UI library rendered inside the Tauri webview."
+        },
+        {
+          "name": "react-dom",
+          "version": "18.3.1",
+          "description": "React DOM renderer for the webview."
+        },
+        {
+          "name": "vite",
+          "version": "6.3.5",
+          "description": "Frontend build tool/dev server (dev on :1420; output to ../dist)."
+        },
+        {
+          "name": "typescript",
+          "version": "5.6.3",
+          "description": "Typed JavaScript across the frontend."
+        },
+        {
+          "name": "@vitejs/plugin-react",
+          "version": "4.6.0",
+          "description": "Vite plugin enabling React fast-refresh/JSX."
+        },
+        {
+          "name": "sass-embedded",
+          "version": "1.89.2",
+          "description": "Sass compiler for the frontend styles."
+        },
+        {
+          "name": "reqwest",
+          "version": "0.12.22",
+          "description": "Rust HTTP client used by the native backend."
+        },
+        {
+          "name": "tokio",
+          "version": "1.46.1",
+          "description": "Rust async runtime powering the backend I/O."
+        },
+        {
+          "name": "rusqlite",
+          "version": "0.31.0",
+          "description": "Rust bundled-SQLite driver for native data access."
+        },
+        {
+          "name": "rust-s3",
+          "version": "0.35.1",
+          "description": "Rust S3 client for uploading data/artifacts."
+        },
+        {
+          "name": "headless_chrome",
+          "version": "0.9.0",
+          "description": "Rust library that drives headless Chrome (screenshot/PDF generation)."
+        },
+        {
+          "name": "rustc",
+          "version": "1.96.0",
+          "description": "Rust compiler for the native src-tauri shell — stable-aarch64-pc-windows-msvc, LLVM 22.1.2. Read host-side from cargo's cached src-tauri/target/.rustc_info.json (no VM access needed)."
+        },
+        {
+          "name": "cargo",
+          "version": "1.96.0",
+          "description": "Rust build driver for the src-tauri crate graph; ships in lockstep with the stable rustc 1.96.0 toolchain."
+        },
+        {
+          "name": "rustup",
+          "version": "rustup 1.29.0 (28d1352db 2026-03-05)",
+          "description": "Rust toolchain manager; active toolchain is stable-aarch64-pc-windows-msvc (ARM64 Windows, MSVC)."
+        },
+        {
+          "name": "node",
+          "version": "v24.18.0",
+          "description": "Node.js runtime used to build the Vite frontend in the VM (build-on-vm.ps1 requires Node 18+)."
+        },
+        {
+          "name": "cmake",
+          "version": null,
+          "description": "C/C++ build tool required by the VM build (a native crate needs it; enforced by build-on-vm.ps1); exact version pending the next probe (probe.ps1 now captures it)."
+        },
+        {
+          "name": "WebView2 Runtime",
+          "version": "151.0.4129.101",
+          "description": "Microsoft Edge WebView2 runtime that hosts the Tauri webview on Windows."
+        },
+        {
+          "name": "npm",
+          "version": "11.16.0",
+          "description": "Node package manager."
+        },
+        {
+          "name": "MSVC",
+          "version": "Visual Studio Build Tools 2022",
+          "description": "Microsoft Visual C++ build tools (the native linker/CRT the Windows MSVC target builds against)."
+        }
+      ],
+      "firstCataloged": "2026-08-24",
+      "lastUpdated": "2026-08-24",
+      "notes": [
+        "Reference app: fdm-dashboards v1.2.9 (identifier com.fdm-dashboards.app) — a fullscreen kiosk dashboard (1920x1080, undecorated, non-resizable), Tauri v2, Rust edition 2021, bundle targets 'all' (Windows msi/nsis).",
+        "Frontend is React 18 + Vite 6 + TypeScript (Sass for styles) rendered in the Tauri webview; the Rust shell lives under src-tauri/. Official plugins: fs, http, sql, opener + single-instance. Local data via SQLite (plugin-sql preloads sqlite:dealer_data.db).",
+        "Notable Rust backend crates: reqwest + tokio (async HTTP), rusqlite + r2d2/r2d2_sqlite (pooled SQLite), rust-s3 (S3 uploads), headless_chrome (headless Chrome automation). vite.config.ts documents a Parallels shared-folder path quirk (preserveSymlinks).",
+        "Provenance: captured 2026-08-24 via a Full-Disk-Access host read (the app folder is FDA-gated while the VM runs — no lock/ACL). Host-readable: frontend deps + resolved crates (package-lock.json / src-tauri/Cargo.lock), tauri.conf.json, build-on-vm.ps1, and — via cargo's cached src-tauri/target/.rustc_info.json — the Rust toolchain (rustc/cargo 1.96.0, stable-aarch64-pc-windows-msvc, LLVM 22.1.2). The VM-runtime facts were then captured by a shared-folder probe the same day (rustup 1.29.0, node 24.18.0, npm 11.16.0, WebView2 151.0.4129.101, MSVC Build Tools 2022, and the x64 msi/nsis installers); only cmake's exact version remains, pending the next probe.",
+        "Observe-only, no SSH: this repo never triggers builds — they run manually in the VM (build-on-vm.ps1 robocopies the repo to C:\\builds\\dashboard-app on local disk, then `npm run tauri build`; installers are .msi + NSIS -setup.exe written to the VM's local disk, off the shared folder). otto fills the remaining VM-only facts from a manifest the VM drops into the shared app folder (probe.ps1 → otto-stack-manifest.json) + ingest — no network. Target VM is ARM64 Windows 11 (Parallels). See root/docs/OTTO_EXTERNAL_BUILD_ENVIRONMENTS.md.",
+        "Populated from a vm shared probe on 2026-08-24 (host NEWMACKINAW2BCC); targets: aarch64-pc-windows-msvc, x86_64-pc-windows-msvc. Refresh with root/knowledge/probe/sync-manifest.sh; see root/docs/OTTO_EXTERNAL_BUILD_ENVIRONMENTS.md.",
+        "Build (probe): installed Rust targets: aarch64-pc-windows-msvc, x86_64-pc-windows-msvc. Produced installers: fdm-dashboards_1.2.9_x64_en-US.msi (8.6 MB); fdm-dashboards_1.2.9_x64-setup.exe (6.0 MB)."
+      ]
+    },
+    {
+      "id": "strapi",
+      "name": "Strapi v5",
+      "role": "server",
+      "platform": null,
+      "category": "backend-cms",
+      "summary": "Open-source Node.js headless CMS that generates a REST and GraphQL API plus an admin panel from content-type models. Uses its own Knex-based data layer (not Sequelize).",
+      "versionsSeen": [
+        "5.16.0"
+      ],
+      "markers": [
+        "config/database.js",
+        "config/database.ts",
+        "src/api",
+        "@strapi/strapi (dependency)"
+      ],
+      "packages": [
+        {
+          "name": "@strapi/strapi",
+          "version": "5.16.0",
+          "description": "Core headless-CMS runtime, content-type engine, and admin panel."
+        },
+        {
+          "name": "@strapi/plugin-users-permissions",
+          "version": "5.16.0",
+          "description": "Authentication with roles and per-endpoint permissions."
+        },
+        {
+          "name": "@strapi/plugin-cloud",
+          "version": "5.16.0",
+          "description": "Integration for deploying to Strapi Cloud."
+        },
+        {
+          "name": "@strapi/provider-upload-aws-s3",
+          "version": "^5.19.0",
+          "description": "Media-library upload provider that stores files in AWS S3."
+        },
+        {
+          "name": "better-sqlite3",
+          "version": "11.3.0",
+          "description": "Embedded SQLite driver used as the local development database."
+        },
+        {
+          "name": "mysql2",
+          "version": "^3.14.1",
+          "description": "MySQL client driver used for the production database."
+        },
+        {
+          "name": "@sendgrid/mail",
+          "version": "^8.1.5",
+          "description": "Sends transactional email through SendGrid."
+        }
+      ],
+      "firstCataloged": "2026-08-24",
+      "lastUpdated": "2026-08-24",
+      "notes": [
+        "Database is pluggable: SQLite (better-sqlite3) for dev, MySQL (mysql2) for prod.",
+        "Ships a React-based admin panel, which is why react/react-dom appear in server dependencies."
+      ]
+    },
+    {
+      "id": "nextjs",
+      "name": "Next.js",
+      "role": "webApps",
+      "platform": null,
+      "category": "web-framework",
+      "summary": "React framework with file-system routing, server rendering, and an integrated production build toolchain.",
+      "versionsSeen": [
+        "16.2.10"
+      ],
+      "markers": [
+        "next.config.js",
+        "next.config.ts",
+        "next.config.mjs",
+        "next (dependency)"
+      ],
+      "packages": [
+        {
+          "name": "next",
+          "version": "16.2.10",
+          "description": "The framework runtime, router, and build system."
+        },
+        {
+          "name": "react",
+          "version": "19.2.4",
+          "description": "UI component library."
+        },
+        {
+          "name": "react-dom",
+          "version": "19.2.4",
+          "description": "React renderer for the browser DOM."
+        },
+        {
+          "name": "typescript",
+          "version": "^5.9.3",
+          "description": "Typed superset of JavaScript used across the app."
+        },
+        {
+          "name": "tailwindcss",
+          "version": "^4",
+          "description": "Utility-first CSS framework for styling."
+        },
+        {
+          "name": "@tailwindcss/postcss",
+          "version": "^4",
+          "description": "PostCSS plugin that compiles Tailwind v4."
+        },
+        {
+          "name": "chart.js",
+          "version": "^4.5.1",
+          "description": "Canvas-based charting library."
+        },
+        {
+          "name": "react-chartjs-2",
+          "version": "^5.3.1",
+          "description": "React bindings for Chart.js."
+        },
+        {
+          "name": "@dnd-kit/core",
+          "version": "^6.3.1",
+          "description": "Drag-and-drop primitives for building sortable UIs."
+        },
+        {
+          "name": "papaparse",
+          "version": "^5.5.4",
+          "description": "In-browser CSV parsing/serialization."
+        },
+        {
+          "name": "aws-amplify",
+          "version": "^6.18.0",
+          "description": "AWS client SDK for auth, storage, and data access from the browser."
+        },
+        {
+          "name": "aws-cdk-lib",
+          "version": "^2.244.0",
+          "description": "AWS Cloud Development Kit for defining cloud infrastructure as code."
+        },
+        {
+          "name": "tsx",
+          "version": "^4.23.0",
+          "description": "Runs TypeScript files directly for scripts/tooling."
+        },
+        {
+          "name": "esbuild",
+          "version": "^0.28.1",
+          "description": "Fast bundler/transpiler used by tooling."
+        }
+      ],
+      "firstCataloged": "2026-08-24",
+      "lastUpdated": "2026-08-24",
+      "notes": [
+        "Backed by AWS (Amplify client + CDK infrastructure)."
+      ]
+    },
+    {
+      "id": "react-vite",
+      "name": "React + Vite",
+      "role": "webApps",
+      "platform": null,
+      "category": "web-framework",
+      "summary": "Browser web app built with React and the Vite dev server/bundler. Fast HMR in dev, Rollup-based production builds.",
+      "versionsSeen": [],
+      "markers": [
+        "vite.config.js",
+        "vite.config.ts",
+        "vite (dependency)",
+        "@vitejs/plugin-react (dependency)"
+      ],
+      "packages": [
+        {
+          "name": "vite",
+          "version": null,
+          "description": "Dev server + build tool (ESM dev, Rollup production build)."
+        },
+        {
+          "name": "@vitejs/plugin-react",
+          "version": null,
+          "description": "Official React plugin (Fast Refresh, JSX)."
+        },
+        {
+          "name": "react",
+          "version": null,
+          "description": "UI library."
+        },
+        {
+          "name": "react-dom",
+          "version": null,
+          "description": "React DOM renderer."
+        }
+      ],
+      "firstCataloged": "2026-08-26",
+      "lastUpdated": "2026-08-26",
+      "notes": [
+        "Learned locally while wiring otto stack synthesis for flux-otto (webApps role).",
+        "No opinionated data layer: pair with a typed fetch/axios client against the project's API."
+      ],
+      "practices": {
+        "source": "learned-local",
+        "language": [
+          "TypeScript"
+        ],
+        "irTypeMap": {
+          "ID_UUID": "string",
+          "ID_INT_AUTO": "number",
+          "STRING": "string",
+          "TEXT": "string",
+          "INT": "number",
+          "FLOAT": "number",
+          "BOOLEAN": "boolean",
+          "DATE": "string",
+          "ENUM": "string",
+          "JSON": "unknown",
+          "FK_UUID": "string",
+          "FK_INT": "number"
+        },
+        "layout": {
+          "webApps": {
+            "featureDir": "src/features/{{kebabEntity}}",
+            "files": [
+              {
+                "path": "src/features/{{kebabEntity}}/{{PascalEntity}}.types.ts",
+                "purpose": "TypeScript interface for the entity, derived field-by-field from the confirmed IR schema (map IR tokens via irTypeMap; ENUM with enumValues -> string-literal union)."
+              },
+              {
+                "path": "src/features/{{kebabEntity}}/{{camelEntity}}Api.ts",
+                "purpose": "Typed API module: list/get/create/update/delete against /api/{{pluralKebabEntity}}. Reuse the repo's existing fetch/axios wrapper if present; otherwise a thin typed fetch()."
+              },
+              {
+                "path": "src/features/{{kebabEntity}}/use{{PascalEntity}}.ts",
+                "purpose": "React hook that wraps the API and exposes { data, loading, error, refetch }. Keep all data-fetching here so components stay presentational."
+              },
+              {
+                "path": "src/features/{{kebabEntity}}/{{PascalEntity}}List.tsx",
+                "purpose": "Presentational list/table component that consumes use{{PascalEntity}} and renders the entity fields."
+              }
+            ]
+          }
+        },
+        "conventions": [
+          "Feature-first folders under src/features/<entity>; colocate types, api, hook, and component.",
+          "Function components + hooks only; never class components.",
+          "Type every API boundary; no `any`. Derive types from the IR schema.",
+          "Keep data-fetching inside a use<Entity> hook so components stay presentational.",
+          "Named exports; one primary component per file."
+        ],
+        "directives": [
+          "Match the repo's existing patterns first (routing, state, styling) before introducing anything new.",
+          "Do not add Redux/MobX/a styling system unless the repo already uses one.",
+          "Prefer the repo's existing HTTP client; fall back to a small typed fetch() wrapper.",
+          "Wire the new feature into the app's router/navigation as a follow-up, matching existing routes."
+        ],
+        "mcpPrinciples": [
+          "Drive the schema with otto_add_field using abstract IR tokens; the synthesized adapter maps them to TypeScript via irTypeMap.",
+          "otto_generate returns a dry-run plan + these directives only — the agent authors idiomatic Vite/React code; otto never hardcodes the emitter.",
+          "Confirm the schema with otto_confirm_schema before generating; present the plan and get approval before writing files."
+        ],
+        "commands": {
+          "dev": "npm run dev",
+          "build": "npm run build",
+          "preview": "npm run preview"
+        }
+      }
+    },
+    {
+      "id": "laravel",
+      "name": "Laravel",
+      "role": "server",
+      "platform": null,
+      "category": "web-framework",
+      "summary": "Full-stack PHP MVC monolith: one deployable serves server-side logic (PHP), the client (server-rendered Blade views), and the database (Eloquent ORM) from a single origin. Ships routing, migrations, queues, and the artisan CLI.",
+      "versionsSeen": [
+        "12.x"
+      ],
+      "markers": [
+        "artisan",
+        "composer.json",
+        "config/app.php",
+        "bootstrap/app.php",
+        "routes/web.php",
+        "laravel/framework (composer dependency)"
+      ],
+      "packages": [
+        {
+          "name": "php",
+          "version": "^8.2",
+          "description": "Language runtime the framework and application code execute on."
+        },
+        {
+          "name": "laravel/framework",
+          "version": "^12.0",
+          "description": "The Laravel framework core: routing, Eloquent ORM, Blade templating, migrations, queues, and the artisan CLI."
+        },
+        {
+          "name": "laravel/tinker",
+          "version": "^2.10",
+          "description": "REPL for interacting with the application and Eloquent models from the command line."
+        },
+        {
+          "name": "phpunit/phpunit",
+          "version": "^11.5",
+          "description": "PHP testing framework used for unit and feature tests (php artisan test)."
+        },
+        {
+          "name": "laravel-vite-plugin",
+          "version": "^2.0",
+          "description": "Vite plugin that compiles and hot-reloads the app's CSS/JS assets for Blade."
+        },
+        {
+          "name": "vite",
+          "version": "^7.0",
+          "description": "Front-end build tool/dev server used for Laravel's asset pipeline (not a SPA framework)."
+        }
+      ],
+      "firstCataloged": "2026-09-04",
+      "lastUpdated": "2026-09-04",
+      "notes": [
+        "Monolith architecture: server logic, the server-rendered client (Blade), and database access (Eloquent) all live in one project and are served from a single origin/server address (no separate API base, no CORS). In otto's role-slot model this single app conceptually spans server + webApps + database.",
+        "Detection nuance: a Laravel app ships a vite.config.js and package.json for its asset pipeline, which can cause a false 'react-vite' match unless a Laravel signature (artisan/composer.json/config/app.php) is present and scores higher.",
+        "Learned locally while cataloging otto knowledge; universal Laravel framework knowledge only (no app-specific business logic)."
+      ],
+      "practices": {
+        "source": "learned-local",
+        "language": [
+          "PHP",
+          "Blade"
+        ],
+        "irTypeMap": {
+          "ID_UUID": "uuid",
+          "ID_INT_AUTO": "id",
+          "STRING": "string",
+          "TEXT": "text",
+          "INT": "integer",
+          "FLOAT": "decimal",
+          "BOOLEAN": "boolean",
+          "DATE": "timestamp",
+          "ENUM": "enum",
+          "JSON": "json",
+          "FK_UUID": "foreignUuid",
+          "FK_INT": "foreignId"
+        },
+        "layout": {
+          "server": {
+            "files": [
+              {
+                "path": "app/Models/{{PascalEntity}}.php",
+                "purpose": "Eloquent model: $fillable, casts, and relationships. Expose derived/computed values as accessors (Attribute) or casts so presentation and validation read from one authoritative source."
+              },
+              {
+                "path": "database/migrations/xxxx_create_{{pluralKebabEntity}}_table.php",
+                "purpose": "Schema migration for the {{pluralKebabEntity}} table; map each IR field to a column via irTypeMap. Never auto-run; the user runs php artisan migrate."
+              },
+              {
+                "path": "database/factories/{{PascalEntity}}Factory.php",
+                "purpose": "Model factory producing realistic fake rows for tests and seeders."
+              },
+              {
+                "path": "app/Http/Controllers/{{PascalEntity}}Controller.php",
+                "purpose": "Resource controller (index/show/store/update/destroy). Keep business rules in the model/request, not in Blade; pass ready-to-render data to views."
+              },
+              {
+                "path": "app/Http/Requests/{{PascalEntity}}Request.php",
+                "purpose": "FormRequest holding validation and authorization; enforce server-side rules here instead of trusting the client."
+              },
+              {
+                "path": "resources/views/{{pluralKebabEntity}}/index.blade.php",
+                "purpose": "Blade view listing {{pluralKebabEntity}}; read derived values from model accessors rather than duplicating literals in the template."
+              },
+              {
+                "path": "routes/web.php",
+                "purpose": "Register Route::resource('{{pluralKebabEntity}}', {{PascalEntity}}Controller::class) inside the appropriate route group/middleware."
+              },
+              {
+                "path": "tests/Feature/{{PascalEntity}}Test.php",
+                "purpose": "Feature test covering CRUD and any derived/computed output, asserting the stored value and its rendered form together."
+              }
+            ]
+          },
+          "webApps": {
+            "files": [
+              {
+                "path": "app/Models/{{PascalEntity}}.php",
+                "purpose": "Eloquent model: $fillable, casts, and relationships. Expose derived/computed values as accessors (Attribute) or casts so presentation and validation read from one authoritative source."
+              },
+              {
+                "path": "database/migrations/xxxx_create_{{pluralKebabEntity}}_table.php",
+                "purpose": "Schema migration for the {{pluralKebabEntity}} table; map each IR field to a column via irTypeMap. Never auto-run; the user runs php artisan migrate."
+              },
+              {
+                "path": "database/factories/{{PascalEntity}}Factory.php",
+                "purpose": "Model factory producing realistic fake rows for tests and seeders."
+              },
+              {
+                "path": "app/Http/Controllers/{{PascalEntity}}Controller.php",
+                "purpose": "Resource controller (index/show/store/update/destroy). Keep business rules in the model/request, not in Blade; pass ready-to-render data to views."
+              },
+              {
+                "path": "app/Http/Requests/{{PascalEntity}}Request.php",
+                "purpose": "FormRequest holding validation and authorization; enforce server-side rules here instead of trusting the client."
+              },
+              {
+                "path": "resources/views/{{pluralKebabEntity}}/index.blade.php",
+                "purpose": "Blade view listing {{pluralKebabEntity}}; read derived values from model accessors rather than duplicating literals in the template."
+              },
+              {
+                "path": "routes/web.php",
+                "purpose": "Register Route::resource('{{pluralKebabEntity}}', {{PascalEntity}}Controller::class) inside the appropriate route group/middleware."
+              },
+              {
+                "path": "tests/Feature/{{PascalEntity}}Test.php",
+                "purpose": "Feature test covering CRUD and any derived/computed output, asserting the stored value and its rendered form together."
+              }
+            ]
+          }
+        },
+        "conventions": [
+          "Follow Laravel MVC layout: models in app/Models, controllers in app/Http/Controllers, form requests in app/Http/Requests, views in resources/views, migrations/factories/seeders under database/.",
+          "Use Eloquent relationships and declare $fillable and casts on every model.",
+          "Keep validation and authorization in FormRequests, not in controllers or views.",
+          "Build UI from Blade layouts, components, and partials; avoid duplicating markup.",
+          "Use conventional named resource routes and route-model binding."
+        ],
+        "directives": [
+          "Keep the model as the single source of truth: expose derived or computed values via Eloquent accessors/attribute casts, and have Blade read those rather than duplicating literals in views.",
+          "Enforce the same rules server-side in a FormRequest or policy instead of trusting the client.",
+          "If any denormalized or human-readable copy is stored alongside structured data, treat it as derived and keep it in sync with the authoritative attribute.",
+          "Cover the derivation with a Feature test (assert the stored value and its rendered/validated form together).",
+          "Match the existing app's patterns first (routing, middleware, layouts); never auto-run migrations."
+        ],
+        "mcpPrinciples": [
+          "Drive the schema with otto_add_field using abstract IR tokens; the synthesized adapter maps them to Laravel column types via irTypeMap.",
+          "otto_generate returns a dry-run plan + these directives only; the agent authors idiomatic Blade/Eloquent code, otto never hardcodes the emitter.",
+          "Confirm the schema with otto_confirm_schema before generating; present the plan and get approval before writing files."
+        ],
+        "commands": {
+          "dev": "php artisan serve",
+          "build": "npm run build",
+          "migrate": "php artisan migrate",
+          "seed": "php artisan db:seed",
+          "test": "php artisan test"
+        }
+      }
+    }
+  ]
+}

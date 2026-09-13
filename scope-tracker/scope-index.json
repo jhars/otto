@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "description": "otto-scope feedback loop. Real, measured durations for scoped tasks/processes, captured by /otto-scope-tracker-start and /otto-scope-tracker-stop. Loosely defined: fields may be added over time. This file lives in the otto root directory and aggregates across every otto project on this machine, so /otto-scope can calibrate future estimates against actuals.",
+    "version": "0.1.0",
+    "durationUnit": "minutes",
+    "location": "<otto-root>/scope-tracker/scope-index.json",
+    "conventions": {
+      "active": "processes currently being timed (start recorded, not yet stopped)",
+      "completed": "finished processes with a measured duration",
+      "id": "slug(name) + '-' + compact start timestamp",
+      "timestamps": "ISO 8601",
+      "entryFields": ["id", "name", "description", "project", "stack", "roles", "startedAt", "stoppedAt", "durationMinutes", "estimate", "notes"]
+    }
+  },
+  "active": [],
+  "completed": []
+}

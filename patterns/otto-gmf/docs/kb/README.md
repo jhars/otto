@@ -21,6 +21,6 @@ Multi-step setup guides live under `toolkits/`.
 
 ## Conventions
 
-- **Universal only** — not LaxFan- or league-specific business rules (`resources/docs/`).
+- **Universal only** — not product- or domain-specific business rules (those live in the app's `otto.local/`).
 - **One topic per file** — cross-link instead of mega-docs.
 - **Keep examples path-redacted** — no secrets, tokens, or production URLs with credentials.

@@ -32,8 +32,8 @@ Vite `:5173` / Angular `:4200`, Postgres `:5432`). Edit `otto.config.json` to ch
 ## What it does
 1. Writes `otto.config.json` (roles, git.mode, apps + default status endpoints, `activePattern` / `stackCode` when chosen).
 2. Runs `tools/otto-install.sh` when a CODE is chosen; otherwise wires MCP only until detect/install.
-3. Writes a `/<folder-name>` application pointer command for each app in `server/`, `client/`, and `webApps/`.
-4. Writes `.cursor/hooks.json` (pattern `^/otto-.*`).
+3. Writes a `/<folder-name>` application pointer command for each app in `server/`, `client/`, and `webApps/`, and refreshes `/otto-usertype-<CallName> (<Kind>)` user-type commands from `otto.local/information/user-types/`.
+4. Writes the agent action guards (`.cursor/rules/otto-no-remote-git-push.mdc`, `.cursor/rules/otto-no-aws-service-update.mdc`, `.cursor/rules/otto-no-terraform-aws-update.mdc`, and `.cursor/hooks.json`). The hook honors an unexpired `.otto/command-allow.json` from `/otto-allow-commands`.
 5. Scaffolds role folders from the stack templates (or empty stubs / empty slots).
 6. Applies the chosen git mode (see `OTTO_GIT_MODES.md`).
 7. Emits `SETUP_PLAN.md` — the agent hand-off.

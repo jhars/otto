@@ -1,0 +1,29 @@
+{
+  "name": "ottoline-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Electron desktop shell for ottoline — runs the Ink TUI inside xterm.js + node-pty so the window owns Cmd/Cmd+Shift shortcuts the terminal would otherwise swallow.",
+  "main": "./out/main/index.js",
+  "author": "otto",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "rebuild": "electron-rebuild -f -w node-pty"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "node-pty": "^1.0.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.0",
+    "@types/node": "^22.7.0",
+    "electron": "^33.2.0",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0"
+  }
+}

@@ -21,6 +21,8 @@ stack and what context loads.
      not data requested through another server), relationships, and any
      app-local database. Each app also has a
      generated `/<folder-name>` pointer command for referring to it directly,
+   - `userTypes[]` — each system-user type (call name, kind, applications,
+     profile, and its `/otto-usertype-<CallName> (<Kind>)` command),
    - `networkArchitecture` — how the apps communicate, example API requests,
      and a Mermaid diagram of the interfaces,
    - the per-role tech mapping (summary + the full `detected.roles.*.apps` list),

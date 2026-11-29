@@ -17,7 +17,7 @@ Previously, this was a 2-3 step manual process. Now it's automated with a single
 
 ## The Solution: `generate-models.sh`
 
-**Location**: `resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh`
+**Location**: `patterns/otto-gmf/scripts/generate-models.sh`
 
 This script automates the complete model generation workflow.
 
@@ -50,20 +50,20 @@ src/models/
 cd <project-root>
 
 # Generate a specific table model (recommended)
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table FantasyStatLines
+bash patterns/otto-gmf/scripts/generate-models.sh --table Todos
 
 # Generate all models from database
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --all
+bash patterns/otto-gmf/scripts/generate-models.sh --all
 
 # Show help
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --help
+bash patterns/otto-gmf/scripts/generate-models.sh --help
 ```
 
 ### Command Options
 
 | Option | Alias | Description | Example |
 |--------|-------|-------------|---------|
-| `--table <name>` | `-t` | Generate model for a specific table only | `--table StatLines` |
+| `--table <name>` | `-t` | Generate model for a specific table only | `--table Todos` |
 | `--all` | `-a` | Generate models for all tables | `--all` |
 | `--help` | `-h` | Show help message | `--help` |
 
@@ -77,10 +77,10 @@ Run this script after any migration that affects table structure:
 
 ```bash
 # 1. Run the migration
-bash resources/gql-mcp-fullstack-code-designer/scripts/run-migration.sh
+bash patterns/otto-gmf/scripts/run-migration.sh
 
 # 2. Regenerate the affected model
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table YourTableName
+bash patterns/otto-gmf/scripts/generate-models.sh --table YourTableName
 ```
 
 **Common scenarios:**
@@ -95,7 +95,7 @@ If clicking on model types in your IDE doesn't jump to the definition:
 
 ```bash
 # Regenerate the specific model
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table ModelName
+bash patterns/otto-gmf/scripts/generate-models.sh --table ModelName
 ```
 
 This recreates the `.js` and `.map` files needed for IDE navigation.
@@ -106,7 +106,7 @@ If you manually changed the database schema (outside of migrations):
 
 ```bash
 # Regenerate all models to sync with current database state
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --all
+bash patterns/otto-gmf/scripts/generate-models.sh --all
 ```
 
 ### ❌ Don't Use For
@@ -129,10 +129,10 @@ The migration script (`run-migration.sh`) now includes a helpful reminder:
 💡 Next Steps:
 
   If this migration modified table structure, regenerate models:
-  bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table <TableName>
+  bash patterns/otto-gmf/scripts/generate-models.sh --table <TableName>
 
   Or regenerate all models:
-  bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --all
+  bash patterns/otto-gmf/scripts/generate-models.sh --all
 ```
 
 **This is a reminder, not automatic** - you decide whether model regeneration is needed.
@@ -149,13 +149,13 @@ cd <server-root>
 npx sequelize-cli migration:generate --name create-fantasy-stat-lines
 
 # 2. Edit the migration file (add table definition)
-# ... edit database/migrations/YYYYMMDDHHMMSS-create-fantasy-stat-lines.js
+# ... edit database/migrations/YYYYMMDDHHMMSS-create-todos.js
 
 # 3. Run the migration
-bash resources/gql-mcp-fullstack-code-designer/scripts/run-migration.sh
+bash patterns/otto-gmf/scripts/run-migration.sh
 
 # 4. Generate the model
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table FantasyStatLines
+bash patterns/otto-gmf/scripts/generate-models.sh --table Todos
 
 # 5. Update init-models.ts to register the new model
 # ... edit src/models/init-models.ts
@@ -171,10 +171,10 @@ npx sequelize-cli migration:generate --name add-statLineType-to-statlines
 # ... add column definition
 
 # 3. Run migration
-bash resources/gql-mcp-fullstack-code-designer/scripts/run-migration.sh
+bash patterns/otto-gmf/scripts/run-migration.sh
 
 # 4. Regenerate the model (overwrites existing)
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table StatLines
+bash patterns/otto-gmf/scripts/generate-models.sh --table Todos
 
 # 5. The .ts file is updated with the new column!
 ```
@@ -183,7 +183,7 @@ bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --tabl
 
 ```bash
 # IDE can't find model definitions?
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table StatLines
+bash patterns/otto-gmf/scripts/generate-models.sh --table Todos
 
 # This regenerates the .js and .map files
 ```
@@ -257,7 +257,7 @@ The `.ts` file is the source of truth, but `.js` and `.map` files are needed for
 
 **Solution**: Make sure you ran the migration first:
 ```bash
-bash resources/gql-mcp-fullstack-code-designer/scripts/run-migration.sh
+bash patterns/otto-gmf/scripts/run-migration.sh
 ```
 
 Then verify the table exists:
@@ -291,7 +291,7 @@ The `.js` and `.map` files are still generated correctly. You can ignore these w
 
 **Solution**: Make the script executable:
 ```bash
-chmod +x resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh
+chmod +x patterns/otto-gmf/scripts/generate-models.sh
 ```
 
 ---
@@ -318,8 +318,8 @@ chmod +x resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh
 
 ## Related Documentation
 
-- **Migration Workflow**: See `resources/gql-mcp-fullstack-code-designer/commands/gmf-migrate-approve.md`
-- **Sequelize Conventions**: See `resources/gql-mcp-fullstack-code-designer/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md`
+- **Migration Workflow**: See `patterns/otto-gmf/commands/gmf-migrate-approve.md`
+- **Sequelize Conventions**: See `patterns/otto-gmf/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md`
 - **Database Diagrams**: See `resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md`
 
 ---
@@ -328,13 +328,13 @@ chmod +x resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh
 
 ```bash
 # Most common use case: Regenerate one model after migration
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --table TableName
+bash patterns/otto-gmf/scripts/generate-models.sh --table TableName
 
 # Full regeneration (use sparingly)
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --all
+bash patterns/otto-gmf/scripts/generate-models.sh --all
 
 # Help
-bash resources/gql-mcp-fullstack-code-designer/scripts/generate-models.sh --help
+bash patterns/otto-gmf/scripts/generate-models.sh --help
 ```
 
 ---

@@ -97,6 +97,34 @@ git strategy is one of the inference signals (see `OTTO_FOLDER_TAXONOMY.md`):
   - `per-app` / `linked` → operate on each app dir that is a git repo (linked dirs
     resolve to their pre-existing `.git`).
   Always requires explicit user approval before committing (see `OTTO_CONSTRAINTS.md`).
+- **`otto-git-status`** is read-only. It reports one summary covering every
+  application in the project:
+  - `universal` → one root repository, with changes partitioned under each app dir.
+  - `per-app` / `linked` → each app dir that has its own `.git` (linked dirs
+    resolve through their symlink or absolute path). The project root is not a
+    repository in those modes.
+- **`otto-git-push-preflight`** (terminal: `otto git-push-preflight`) is read-only.
+  It lists each app repo, branch/upstream, dirty paths, and deploy environment →
+  remote/branch mappings so you know what to inspect before **`otto-git-push`**.
+  See `OTTO_GIT_PUSH_PREFLIGHT.md`.
+- **`otto-git-general`** is an inquiry. The prompt is a git situation — usually a
+  merge conflict, a rebase, or divergence between branches, the local checkout,
+  and the remote, and also any other git operation. It inspects the same
+  repositories as `otto-git-status` (one root repo under `universal`, each app
+  repo under `per-app` / `linked`) and recommends how to reconcile them. It
+  does not merge, rebase, reset, commit, or push. A published history is
+  reconciled with merge; an unpushed feature branch may be rebased. Each app
+  repo gets its own recommendation.
+- **`otto-git-push`** is only for separately managed app repositories
+  (`per-app`, `linked`, or a self-owned app repo attached under another mode).
+  It asks which existing deploy environment each app should be pushed to, or
+  whether to skip that app. After every app is answered, it shows the exact
+  `git push` commands for the user to run in their own terminal. The agent does
+  not execute them, even if the user says to push or deploy (see
+  `OTTO_CONSTRAINTS.md` #16). It does not stage or commit. A single root
+  repository (`universal` with no separate app repos) is out of scope — use
+  `otto-git-commit` and `otto-deploy`, and still only print a remote publish
+  for the user to run.
 
 ## Switching modes later
 

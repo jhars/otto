@@ -49,4 +49,4 @@ break anything (resolution is by id/alias). Full rules: [OTTO_STACK_DETECTION.md
 - **Stay inside the taxonomy** (OTTO_FOLDER_TAXONOMY.md): emit into role slots only.
 
 ## Reference adapters
-- `patterns/otto-gmf` (flagship example) — full stack (GraphQL + RN + Postgres/Sequelize), all roles mapped.
+- `patterns/otto-gmf` (flagship example) — full stack (GraphQL + RN + Postgres/Sequelize), all roles mapped. GMF tools live in this pattern and load only when `activePattern` is `otto-gmf`; product tables and league behavior go to the app's `otto.local/`.

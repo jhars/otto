@@ -2,6 +2,10 @@ import { IR_FIELD_TYPES, IR_ACTIONS, IR_ROLES } from '../ir/FeatureIR.js';
 import { gitStatus, createBranch } from '../util/git.js';
 import { detectProject, DEFAULT_ROLES } from '../config/detectStack.js';
 import { composeConfig, writeConfigFile } from '../config/writeConfig.js';
+import { localKnowledgeDirs, MEETINGS_OUTPUT_REL } from '../config/localKnowledge.js';
+import { listUserTypes, userTypeCommandLabel, USER_TYPES_REL } from '../config/userTypeCommands.js';
+import { describeStackReferences } from '../config/stackReferenceCommands.js';
+import { setDesign, extractDesign, designToCode, codeToDesign } from '../design/dispatch.js';
 
 /**
  * Agnostic MCP tool surface for the otto engine.
@@ -17,19 +21,19 @@ export function getToolDefinitions() {
     {
       name: 'otto_describe_stack',
       description:
-        'Report the full tech-stack inventory: every app in client/server/webApps (not just the first), each app\'s stack-app role (MAIN SERVER API / ADMIN WEBAPP / MOBILE CLIENT / PUBLIC WEBAPP / NATIVE DESKTOP CLIENT / UNKNOWN), hasLocalDatabase (true only if THAT app folder has a locally connected DB — not data fetched through another server), purpose, relationships, and the tech stack network architecture summary (how apps communicate, example API requests, Mermaid diagram). Also reports the active pattern, constraints, and which folder slots are "not yet mapped". Use before generating code.',
+        'Report the full tech-stack inventory: every app in client/server/webApps (not just the first), each app\'s stack-app role (MAIN SERVER API / ADMIN WEBAPP / MOBILE CLIENT / PUBLIC WEBAPP / NATIVE DESKTOP CLIENT / UNKNOWN), hasLocalDatabase (true only if THAT app folder has a locally connected DB — not data fetched through another server), purpose, relationships, and the tech stack network architecture summary (how apps communicate, example API requests, Mermaid diagram). Also reports the active pattern, constraints, which folder slots are "not yet mapped", userTypes[] (system-user profiles and their /otto-usertype-<CallName> (<Kind>) commands), and stackReferences[] (platform reference commands such as /otto-strapi-collection when a server app depends on @strapi/*). Use before generating code.',
       inputSchema: { type: 'object', properties: {} },
     },
     {
       name: 'otto_detect_stack',
       description:
-        'Dry-run stack auto-detection: scan EVERY app in client/server/webApps (not just the first per slot), score each against tech signatures, detect any app-local database, infer purpose and relationships, and return the report without writing otto.config.json.',
+        'Dry-run stack auto-detection: scan EVERY app in client/server/webApps (not just the first per slot), score each against tech signatures, detect any app-local database, infer purpose and relationships, attempt to define DevOps (hosting and network infrastructure), and return the report without writing otto.config.json.',
       inputSchema: { type: 'object', properties: {} },
     },
     {
       name: 'otto_write_config',
       description:
-        'Run stack detection and write/refresh otto.config.json. By default merges (never clobbers user-declared activePattern/roles/stackCode). Pass force:true to overwrite. Also generates one /<folder-name> application pointer command per app in server/client/webApps.',
+        'Run stack detection and write/refresh otto.config.json, including the DevOps (hosting) definition. By default merges (never clobbers user-declared activePattern/roles/stackCode/infrastructure). Pass force:true to overwrite. Also generates one /<folder-name> application pointer command per app in server/client/webApps, refreshes /otto-usertype-<CallName> (<Kind>) user-type commands from otto.local/information/user-types/, and installs /otto-strapi-collection and /otto-strapi-entry into server/otto.local.server/commands/ when a server app depends on an @strapi/* package.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -163,6 +167,62 @@ export function getToolDefinitions() {
         required: ['branchName'],
       },
     },
+    {
+      name: 'otto_set_design',
+      description:
+        'Point the session at a Figma file. Pass a figma.com URL, or omit url to use the link saved on the dashboard Figma tab (.otto/design-link.json).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: 'Figma file or design URL. Optional when the dashboard link is set.' },
+          role: { type: 'string', enum: IR_ROLES, description: 'Role slot the design will land in.' },
+          componentName: { type: 'string' },
+        },
+      },
+    },
+    {
+      name: 'otto_extract_design',
+      description:
+        'Fetch the linked Figma node into a stack-neutral Design IR. Modes: full (layout + styles), structure (hierarchy only), guided (named scaffold).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          mode: { type: 'string', enum: ['full', 'structure', 'guided'] },
+          componentName: { type: 'string' },
+          role: { type: 'string', enum: IR_ROLES },
+        },
+      },
+    },
+    {
+      name: 'otto_design_to_code',
+      description:
+        'Turn the extracted Design IR into a dry-run file plan. Uses the active adapter when it implements design(), otherwise an Angular or React-webview profile. Does not write source files.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          role: { type: 'string', enum: IR_ROLES },
+          componentName: { type: 'string' },
+          mode: { type: 'string', enum: ['full', 'structure', 'guided'] },
+        },
+      },
+    },
+    {
+      name: 'otto_code_to_design',
+      description:
+        'Read UI source back into a Design IR and write figmaStructure JSON under UIDesign/exports-to-figma/ for the Figma desktop plugin. React Native, Angular, and React webviews are parsed; other stacks return the IR gap.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          role: { type: 'string', enum: IR_ROLES },
+          paths: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Source files relative to the repo or the role slot.',
+          },
+        },
+        required: ['paths'],
+      },
+    },
   ];
 }
 
@@ -184,7 +244,17 @@ export async function routeTool(name, args = {}, context) {
         detected: config.detected || null,
         applications: flattenApplications(config),
         networkArchitecture: config.detected?.networkArchitecture || config.raw?.networkArchitecture || null,
+        devops: config.raw?.devops || config.detected?.devops || null,
+        infrastructure: config.raw?.infrastructure || null,
         constraints: config.constraints || config.patternMeta?.constraints || null,
+        localKnowledge: {
+          dirs: localKnowledgeDirs(),
+          meetingsOutput: MEETINGS_OUTPUT_REL,
+          userTypes: USER_TYPES_REL,
+          note: 'Project-level information, commands, docs, and knowledge base live in otto.local/ at the repo root. The same kinds of material, scoped to one app type, live in server/otto.local.server/, client/otto.local.client/, and webApps/otto.local.webApp/. Consult the project folder for cross-app notes and the matching app-type folder before planning or writing code in that slot. Published /otto-meeting-notes, /otto-meeting-brief, and /otto-meeting-tasks output is always otto.local/information/meetings/ (meetingsOutput). System-user type profiles live in otto.local/information/user-types/ (userTypes). Project-local; never promoted to the otto root.',
+        },
+        userTypes: describedUserTypes(config.repoRoot),
+        stackReferences: describeStackReferences(config.repoRoot, config.raw || config),
         adapter: await adapter.describe(),
       };
 
@@ -226,6 +296,21 @@ export async function routeTool(name, args = {}, context) {
               written: result.appCommands.written,
               skipped: result.appCommands.skipped,
               removed: result.appCommands.removed,
+            }
+          : null,
+        userTypeCommands: result.appCommands?.userTypes
+          ? {
+              written: result.appCommands.userTypes.written,
+              skipped: result.appCommands.userTypes.skipped,
+              removed: result.appCommands.userTypes.removed,
+            }
+          : null,
+        stackReferenceCommands: result.appCommands?.stackReferences
+          ? {
+              active: result.appCommands.stackReferences.active,
+              written: result.appCommands.stackReferences.written,
+              removed: result.appCommands.stackReferences.removed,
+              skipped: result.appCommands.stackReferences.skipped,
             }
           : null,
       };
@@ -314,12 +399,40 @@ export async function routeTool(name, args = {}, context) {
     case 'otto_create_branch':
       return createBranch(config.repoRoot, args.branchName);
 
+    case 'otto_set_design':
+      return setDesign(session, config, args);
+
+    case 'otto_extract_design':
+      return extractDesign(session, config, args);
+
+    case 'otto_design_to_code':
+      return designToCode(context, args);
+
+    case 'otto_code_to_design':
+      return codeToDesign(context, args);
+
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
 }
 
 /** Flatten detected + declared apps into the agent-facing stack inventory. */
+function describedUserTypes(repoRoot) {
+  if (!repoRoot) return [];
+  try {
+    return listUserTypes(repoRoot).map((t) => ({
+      callName: t.callName,
+      kind: t.kind,
+      apps: t.apps,
+      profile: t.profile,
+      file: t.rel,
+      command: userTypeCommandLabel(t.callName, t.kind),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 function flattenApplications(config) {
   const out = [];
   const detectedRoles = config?.detected?.roles || {};

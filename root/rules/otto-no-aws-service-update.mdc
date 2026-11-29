@@ -1,0 +1,18 @@
+---
+description: Agents never update an AWS service; they print the terminal command
+alwaysApply: true
+---
+
+# No AWS service update from an agent
+
+This Otto project forbids every AI agent — Agent, Plan, Ask, Debug, subagents, and any other mode — from changing an AWS service.
+
+- Do not run an AWS CLI command that creates, updates, deletes, uploads, or otherwise changes a service. Read-only calls stay allowed (`describe`, `list`, `get`, `aws s3 ls`, `aws sts`, `aws configure`, `aws eks update-kubeconfig`).
+- Do not run another tool whose effect is that change: `cdk deploy`, `cdk destroy`, `cdk bootstrap`, `sam deploy`, `sam sync`, `serverless deploy`, `eksctl` create/update/delete, or `pulumi up` / `pulumi destroy`.
+- Do not run a cloud-changing Amplify CLI command: `amplify push`, `publish`, `init`, `delete`, `remove`, `amplify env add`, `amplify env remove`, `ampx sandbox`, `ampx pipeline-deploy`, or `ampx delete` (including via `npx`). `amplify status`, `amplify pull`, and `amplify add` stay allowed.
+- An explicit "apply", "deploy", or "update AWS" does not authorize the agent to execute it.
+- When a change is the right next step, print the exact command for the user to run in their own terminal. One command per fenced code block. Then stop.
+
+A `beforeShellExecution` hook in `.cursor/hooks.json` denies these commands if they are attempted. Do not retry, alias, or wrap a denied update.
+
+The only exception is an unexpired `.otto/command-allow.json` written by `/otto-allow-commands` (removed by `/otto-end-allow-commands`). Run a command only when that file's `classes` include the class for it: `aws-cli` (the `aws` binary), `amplify-cli` (`amplify` / `ampx`), `cdk`, `sam`, `serverless`, `eksctl`, or `pulumi`. `aws-cli` does not cover the other classes. Do not edit the grant file or the hook. A shell command that also publishes git or applies Terraform stays denied unless those classes are granted too.

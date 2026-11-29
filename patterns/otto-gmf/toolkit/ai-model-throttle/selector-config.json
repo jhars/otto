@@ -1,0 +1,56 @@
+{
+  "version": "0.1.0",
+  "description": "Claude Model Selector configuration for GMF tasks",
+  "design_constraints": {
+    "selector_runs_on": "sonnet",
+    "rationale": "The selector logic must be lightweight and pattern-based so Sonnet can execute the routing decision efficiently without needing Opus for the decision itself"
+  },
+  "models": {
+    "opus": {
+      "id": "claude-opus-4-5-20251101",
+      "alias": "opus",
+      "strengths": [
+        "Complex architectural reasoning",
+        "Multi-file refactoring",
+        "Nuanced decision-making",
+        "Cross-domain understanding",
+        "Novel problem-solving"
+      ],
+      "cost_tier": "high"
+    },
+    "sonnet": {
+      "id": "claude-sonnet-4-20250514",
+      "alias": "sonnet",
+      "strengths": [
+        "Fast response times",
+        "Well-defined task execution",
+        "Pattern-based code generation",
+        "Routine modifications",
+        "Documentation tasks"
+      ],
+      "cost_tier": "medium"
+    }
+  },
+  "selection_criteria": {
+    "default_model": "sonnet",
+    "opus_triggers": [
+      "Multi-file architectural changes",
+      "Schema design decisions affecting multiple modules",
+      "Performance optimization requiring analysis",
+      "Bug investigation with unclear root cause",
+      "Refactoring with preservation of behavior",
+      "Cross-cutting concerns (auth, logging, etc.)"
+    ],
+    "sonnet_triggers": [
+      "Single-file edits with clear requirements",
+      "Boilerplate generation",
+      "Adding fields to existing patterns",
+      "Style adjustments",
+      "Documentation updates",
+      "Test additions following existing patterns"
+    ]
+  },
+  "gmf_task_mappings": {},
+  "learning_enabled": false,
+  "data_collection_active": true
+}

@@ -14,6 +14,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DEFAULT_ROLES, collectRoleAppDirs } from './detectStack.js';
+import { scaffoldLocalKnowledge } from './localKnowledge.js';
+import { syncUserTypeCommands } from './userTypeCommands.js';
+import { syncStackReferenceCommands } from './stackReferenceCommands.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OTTO_HOME_FALLBACK = path.resolve(__dirname, '..', '..', '..', '..');
@@ -250,7 +253,20 @@ function isAppCommandFile(abs) {
  * Write (and prune stale) application pointer commands into a repo's
  * `.cursor/commands/` folder.
  *
- * @returns {{ written: object[], skipped: object[], removed: string[], apps: object[] }}
+ * Also scaffolds local-knowledge folders: project-root `otto.local/` plus
+ * `server/otto.local.server/`, `client/otto.local.client/`, and
+ * `webApps/otto.local.webApp/`. Legacy `<role>/otto.local/` folders are renamed
+ * on sync. This runs on every init/sync/detect because those flows all funnel
+ * through here.
+ *
+ * Also refreshes `/otto-usertype-<CallName> (<Kind>)` user-type commands from
+ * `otto.local/information/user-types/`.
+ *
+ * Also installs Strapi reference commands into `server/otto.local.server/commands/`
+ * when a server app depends on an `@strapi/*` package, and removes those
+ * generated files when it does not.
+ *
+ * @returns {{ written: object[], skipped: object[], removed: string[], apps: object[], localKnowledge: object, userTypes: object, stackReferences: object }}
  */
 export function syncAppCommands(repoRoot, opts = {}) {
   const root = path.resolve(repoRoot);
@@ -258,6 +274,18 @@ export function syncAppCommands(repoRoot, opts = {}) {
   const outDir = opts.outDir || path.join(root, '.cursor', 'commands');
   const reserved = new Set(opts.reservedNames || loadRegistryCommandNames(opts.ottoHome));
   const dryRun = opts.dryRun === true;
+
+  // Project-level otto.local/ plus app-type otto.local.{server,client,webApp}/.
+  // Idempotent; renames legacy <role>/otto.local/ and never clobbers hand-edited content.
+  let localKnowledge = { created: [], existing: [], renamed: [], readmesRefreshed: [], dirs: [] };
+  try {
+    localKnowledge = scaffoldLocalKnowledge(root, { dryRun });
+    for (const moved of localKnowledge.renamed || []) {
+      console.error(`[otto] local knowledge ${dryRun ? 'would rename' : 'renamed'} ${moved.from} -> ${moved.to}`);
+    }
+  } catch (e) {
+    console.error(`[otto] otto.local scaffold failed: ${e.message}`);
+  }
   const apps = listProjectApps(root, config);
   const blocked = existingNonAppCommands(outDir);
   const used = new Set();
@@ -297,5 +325,34 @@ export function syncAppCommands(repoRoot, opts = {}) {
     }
   }
 
-  return { written, skipped, removed, apps: planned };
+  let userTypes = { written: [], skipped: [], removed: [] };
+  try {
+    const taken = new Set(reserved);
+    for (const name of used) taken.add(name);
+    userTypes = syncUserTypeCommands(root, {
+      outDir,
+      reservedNames: taken,
+      dryRun,
+      ottoHome: opts.ottoHome,
+    });
+    for (const s of userTypes.skipped) {
+      console.error(`[otto] skip user-type command "${s.callName}": ${s.reason}`);
+    }
+  } catch (e) {
+    console.error(`[otto] user-type command sync failed: ${e.message}`);
+  }
+
+  let stackReferences = { active: false, apps: [], written: [], removed: [], skipped: [] };
+  try {
+    stackReferences = syncStackReferenceCommands(root, {
+      config,
+      outDir,
+      dryRun,
+      ottoHome: opts.ottoHome,
+    });
+  } catch (e) {
+    console.error(`[otto] stack reference command sync failed: ${e.message}`);
+  }
+
+  return { written, skipped, removed, apps: planned, localKnowledge, userTypes, stackReferences };
 }

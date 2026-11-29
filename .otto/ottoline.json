@@ -1,0 +1,14 @@
+{
+  "settings": {
+    "controls": {
+      "effort": "medium",
+      "maxMode": false,
+      "streaming": true,
+      "allowShell": false,
+      "contextPaths": []
+    },
+    "defaultModelId": "claude-sonnet-5-5",
+    "preferredProvider": "cursor",
+    "attachments": {}
+  }
+}

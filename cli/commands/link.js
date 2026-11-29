@@ -113,6 +113,8 @@ export async function runLink(argv, { ottoHome } = {}) {
     const appCmds = syncAppCommands(projectDir, { config: merged });
     const names = appCmds.written.map((w) => `/${w.name}`);
     if (names.length) ok(`application commands: ${names.join(' ')}`);
+    const userNames = (appCmds.userTypes?.written || []).map((w) => `/${w.name}`);
+    if (userNames.length) ok(`user-type commands: ${userNames.join(' ')}`);
   } catch (e) {
     warn(`could not refresh application commands: ${e.message}`);
   }

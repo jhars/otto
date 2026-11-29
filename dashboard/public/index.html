@@ -30,6 +30,7 @@
   <nav class="tabs" role="tablist">
     <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="system" id="tab-system">System</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="architecture" id="tab-architecture">Architecture Diagram</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="figma" id="tab-figma">Figma</button>
   </nav>
 
   <main id="view-system" class="view" data-view="system">
@@ -67,6 +68,44 @@
       <div id="arch-canvas" class="arch-canvas">
         <div class="placeholder">Loading architecture…</div>
       </div>
+    </section>
+  </main>
+
+  <main id="view-figma" class="view" data-view="figma" hidden>
+    <section class="panel">
+      <h2>Figma connection</h2>
+      <p class="muted" id="figma-note">The agent reads this link. It does not keep a second copy.</p>
+      <p id="figma-status" class="muted">Loading…</p>
+    </section>
+    <div class="two-col">
+      <section class="panel">
+        <h2>Figma cloud</h2>
+        <form id="figma-cloud" class="form">
+          <label>Access token <input id="figma-token" type="password" autocomplete="off" placeholder="paste to replace" /></label>
+          <label>File URL <input id="figma-url" type="url" placeholder="https://www.figma.com/design/…" /></label>
+          <div class="form-actions">
+            <button type="submit" class="btn">Save</button>
+            <button type="button" class="btn" id="figma-test">Test</button>
+          </div>
+        </form>
+        <p class="muted">Test calls api.figma.com and never shows the token.</p>
+      </section>
+      <section class="panel">
+        <h2>Local design file</h2>
+        <form id="figma-local" class="form">
+          <label>Name <input id="figma-local-name" type="text" placeholder="Screen file open in Figma Desktop" /></label>
+          <label>Path <input id="figma-local-path" type="text" placeholder="/path/you/use/to/find/the/file" /></label>
+          <div class="form-actions">
+            <button type="submit" class="btn">Save</button>
+          </div>
+        </form>
+        <p class="muted">Otto does not read .fig binaries. Import and export with the plugin in Figma Desktop. JSON lives in UIDesign/.</p>
+        <div id="figma-files" class="muted"></div>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>What this stack can generate</h2>
+      <div id="figma-support"></div>
     </section>
   </main>
 

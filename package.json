@@ -1,15 +1,16 @@
 {
   "name": "otto",
   "version": "0.1.0",
-  "description": "otto — a language/framework/database-agnostic development toolkit. Provides the `otto` terminal CLI (init, dashboard, detect, install) around the agnostic MCP coding engine.",
+  "description": "otto — a language/framework/database-agnostic development toolkit. Provides the `otto` terminal CLI (init, dashboard, detect, install, meeting) around the agnostic MCP coding engine.",
   "type": "module",
   "bin": {
-    "otto": "cli/otto.js"
+    "otto": "cli/otto.js",
+    "ottoline": "cli/ottoline-bin.js"
   },
   "scripts": {
     "otto": "node cli/otto.js",
     "dashboard": "node dashboard/server.js",
-    "check": "for f in $(find cli dashboard root/engine/src tools -name '*.js' -not -path '*/node_modules/*'); do node --check \"$f\" || exit 1; done && echo 'all otto js files ok'"
+    "check": "for f in $(find cli dashboard root/engine/src root/hooks tools -name '*.js' -not -path '*/node_modules/*'); do node --check \"$f\" || exit 1; done && echo 'all otto js files ok'"
   },
   "engines": {
     "node": ">=18"

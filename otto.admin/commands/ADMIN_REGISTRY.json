@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "description": "Administrative slash commands for the Otto toolkit repository only. Source of truth is otto.admin/commands/. Installed into this repo's .cursor/commands/. Never installed into external projects and never added to OTTO_COMMAND_REGISTRY.json.",
+    "neverInstallToExternalProjects": true
+  },
+  "commands": [
+    {
+      "name": "otto-tooling",
+      "description": "Add a command or development tool to the Otto root folder (root/). Same outcome as /otto-tooling in an external Otto project.",
+      "writesTo": "root/",
+      "added": "2026-09-25"
+    },
+    {
+      "name": "otto-local-tool",
+      "description": "Add a command for this Otto project to otto.admin/commands/.",
+      "writesTo": "otto.admin/commands/",
+      "added": "2026-09-25"
+    },
+    {
+      "name": "otto-local-kb",
+      "description": "Record a doc or a development-concept explanation in otto.admin/docs/ or otto.admin/knowledge/.",
+      "writesTo": "otto.admin/docs/ or otto.admin/knowledge/",
+      "added": "2026-09-25"
+    },
+    {
+      "name": "ottoline",
+      "description": "Refer to the standalone OttoLine application (tools/ottoline) — the unified agent console (Cursor + Claude, editor, shell) + Electron desktop shell. Read-only orientation; change OttoLine via /otto-tooling.",
+      "writesTo": "tools/ottoline/ (read-only orientation unless the prompt asks to change OttoLine)",
+      "added": "2026-10-09"
+    }
+  ]
+}

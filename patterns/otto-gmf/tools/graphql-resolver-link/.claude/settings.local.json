@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/newmac/dev/laxapp/server/src/graphql/**)",
+      "Bash(code --uninstall-extension:*)",
+      "Bash(ln:*)",
+      "Bash(npm run compile:*)",
+      "Read(//Users/newmac/.vscode/extensions/**)",
+      "Bash(code --list-extensions:*)",
+      "Read(//Users/newmac/dev/laxapp/server/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

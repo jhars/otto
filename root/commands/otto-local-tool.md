@@ -64,6 +64,21 @@ Cursor/Claude install (downstream copy, regenerated on `/otto-sync`):
 - Put `ottoLocal: true` in the command file's YAML frontmatter so later
   `/otto-tooling` / `/otto-sync` runs can recognize it as project-local.
 
+## Referring to an Ottoline tube (`/otto-tube`)
+A prompt may refer to an Ottoline **tube**. A tube is a saved OttoLine session
+connected to an Otto-framework Cursor project (`/otto-framework` × Cursor): the
+channel used to communicate with that Cursor codebase. `/otto-tube` is the
+universal command for that referent. The rest of its prompt names the tube and
+what to do through it.
+
+When a local-command spec mentions a tube:
+
+- Point the local command at `/otto-tube`. Keep the meaning aligned with
+  `OTTO_VOCABULARY.md` (do not invent a second definition).
+- **Do not** author a local command named `otto-tube`. That name is in
+  `OTTO_COMMAND_REGISTRY.json`. Local commands cannot override it. Changing
+  `/otto-tube` itself is `/otto-tooling`.
+
 ## What to author in the local command body
 A local command is a Cursor command markdown file. Include:
 - YAML frontmatter: `description` (one line) and `ottoLocal: true`.

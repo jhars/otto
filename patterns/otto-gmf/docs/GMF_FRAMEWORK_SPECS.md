@@ -431,7 +431,7 @@ GMF uses **GraphQL Codegen** to automatically generate types from the GraphQL sc
 
 **Client Type Hub** (`<client-root>/src/API/types.ts`):
 - Re-exports generated types
-- Adds client-only extensions (e.g., `NOLEAGUE`, `Position.ALL`)
+- Adds client-only extensions (e.g., `NONE`, `Category.ALL`)
 - Preserves backwards compatibility
 
 ### Client Extensions Pattern
@@ -440,17 +440,17 @@ Some types need client-only values that don't exist on the server:
 
 ```typescript
 // Server enum (from codegen)
-export enum TargetLeague {
-  PLL = 'PLL',
-  NLL = 'NLL',
-  NCAA = 'NCAA',
+export enum Priority {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
 }
 
 // Client extension (in types.ts)
-export type TargetLeague = GeneratedTargetLeague | 'NOLEAGUE';
-export const TargetLeague = {
-  ...GeneratedTargetLeagueEnum,
-  NOLEAGUE: 'NOLEAGUE' as const,
+export type Priority = GeneratedPriority | 'NONE';
+export const Priority = {
+  ...GeneratedPriorityEnum,
+  NONE: 'NONE' as const,
 } as const;
 ```
 

@@ -44,6 +44,12 @@ export class SessionManager {
     }
   }
 
+  /** Start a session only when one is not already active (design tools). */
+  ensure({ description, entityName, role } = {}) {
+    if (this.currentSession) return this.currentSession;
+    return this.start({ description: description || 'design', entityName, role });
+  }
+
   start({ description, entityName, role } = {}) {
     this.currentSession = {
       id: randomUUID(),

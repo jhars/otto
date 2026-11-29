@@ -22,7 +22,7 @@ This document defines key coding terminology used in GMF workflows. These terms 
 | **Duplicated Code** | Same logic scattered across files | Copy-pasted fetch logic in multiple components |
 | **Feature Envy** | Code reaching too deeply into another module's data | Component directly accessing nested context internals |
 | **Shotgun Surgery** | One change requires edits across many files | Renaming a field requires updates in 15 files |
-| **Type Assertion Chains** | Bypassing type safety with `as unknown as Type` | `data.roster as unknown as PLLRoster` |
+| **Type Assertion Chains** | Bypassing type safety with `as unknown as Type` | `data.record as unknown as PremiumRecord` |
 | **Magic Strings** | Hardcoded strings instead of constants/enums | `if (status === 'ACTIVE')` instead of using an enum |
 | **Primitive Obsession** | Using primitives instead of small objects | Passing `userId: string` everywhere instead of `User` type |
 | **Large Class/Component** | Component with too many responsibilities | A screen component that handles fetching, state, rendering, and navigation |
@@ -64,18 +64,18 @@ This document defines key coding terminology used in GMF workflows. These terms 
 ```typescript
 // ✅ Elegant: Use existing include structure for sorting
 const sortCriteria = [
-  [{ model: db.Statistics, as: 'statistics' },
-   { model: db.StatLine, as: 'statLineLastSeason' },
-   'points', 'DESC']
+  [{ model: db.Metrics, as: 'metrics' },
+   { model: db.Snapshot, as: 'snapshotLastPeriod' },
+   'score', 'DESC']
 ];
 // This leverages the include that's already there - no extra JOIN
 
 // ❌ Code smell: Adding includes just for sorting/filtering
-const result = await db.Player.findAll({
+const result = await db.Record.findAll({
   include: [{
-    model: db.Statistics,
+    model: db.Metrics,
     include: [{
-      model: db.StatLine,
+      model: db.Snapshot,
       include: [{
         model: db.SomeOtherTable,  // 3 levels deep - red flag
         include: [{ model: db.AndAnother }]  // 4 levels - critical smell
@@ -262,13 +262,13 @@ When GMF implements new features, the code should blend seamlessly with existing
 **Type Guards that TypeScript Understands**:
 ```typescript
 // Elegant: TypeScript properly narrows the type
-function isPLLRoster(roster: RosterFromQuery): roster is PLLRoster {
-  return roster.__typename === 'PLLRoster';
+function isPremiumRecord(record: RecordFromQuery): record is PremiumRecord {
+  return record.__typename === 'PremiumRecord';
 }
 
-if (isPLLRoster(data.roster)) {
-  // TypeScript knows this is PLLRoster
-  setRoster(data.roster);
+if (isPremiumRecord(data.record)) {
+  // TypeScript knows this is PremiumRecord
+  setRecord(data.record);
 }
 ```
 
@@ -276,15 +276,15 @@ if (isPLLRoster(data.roster)) {
 ```typescript
 // Elegant: Clear, debuggable, TypeScript-verified
 switch (key) {
-  case 'goalie':
-    return roster.goalie;
-  case 'defense1':
-    return roster.defense1;
+  case 'owner':
+    return record.owner;
+  case 'assignee':
+    return record.assignee;
   // ...
 }
 
 // Less elegant: Dynamic access requires type assertions
-return (roster as any)[key];
+return (record as any)[key];
 ```
 
 **Descriptive Function Names**:
@@ -366,20 +366,29 @@ Solutions that seem elegant to the writer but confuse the reader are NOT elegant
 
 | Unelegant | Elegant |
 |-----------|---------|
-| `data.roster as unknown as PLLRoster` | Type guard: `if (isPLLRoster(data.roster))` |
+| `data.record as unknown as PremiumRecord` | Type guard: `if (isPremiumRecord(data.record))` |
 | Custom `RosterData` interface | Generated `RosterQuery` type |
 | `(roster as any)[key]` | Explicit switch/case with property access |
 | 200-line component | Multiple small, focused components |
 | `useEffect` with 10 dependencies | Custom hooks with single responsibilities |
+| `kind: "import"` for a metric file | `kind: "metric"` (E-001) |
+| Log secret names, bucket, and region at startup | `Configuration loaded`, with none of those (E-002) |
+
+### Recorded examples
+
+The canonical log is `root/knowledge/elegant-code.md`, written by `/otto-elegant`. `/otto` records an example the same way after it finishes the prompt. When a new example is a short unelegant-versus-elegant pair, add a row to the table above. When it is one side only, add a bullet here: verdict, one-line lesson, and the record id (`E-###`). Do not paste a second full copy of a long sample.
+
+Short pairs are rows in the table above. E-001 is the first: a stored kind should name the thing (`metric`), not the action (`import`). E-002: a startup confirmation must not log secret names, bucket, or region. One-sided examples are bullets below.
 
 ### When Identified
 
-When a user calls a suggestion "unelegant" or identifies a "code smell", the agent should:
+When a user calls a suggestion "unelegant", "non-elegant", or identifies a "code smell", the agent should:
 1. Recognize this as feedback that the solution lacks human interactability
 2. Re-evaluate the approach to find a more human-readable solution
 3. Look for ways to leverage TypeScript's type system properly
 4. Consider using generated types, type guards, or framework features
 5. **Simplify the solution while maintaining correctness and human readability**
+6. Record the example with `/otto-elegant` into `root/knowledge/elegant-code.md` and into this section
 
 ---
 
@@ -770,7 +779,7 @@ The throttle decision framework focuses on task characteristics, not specific mo
 
 ## gmf-sql (gmfsql)
 
-**Definition**: **gmf-sql** (also written as **gmfsql**) refers to the root GMF server database — the primary relational database that backs the GMF application's server layer. This is the Sequelize-managed database containing all core data models (Players, Teams, StatLines, Statistics, etc.) that the GraphQL resolvers query and mutate.
+**Definition**: **gmf-sql** (also written as **gmfsql**) refers to the root GMF server database — the primary relational database that backs the GMF application's server layer. This is the Sequelize-managed database containing all core data models (the project's domain tables — e.g., Users, Accounts, Records) that the GraphQL resolvers query and mutate.
 
 **Usage**: When referencing "the database" in GMF context, gmf-sql disambiguates from other data sources (scraped JSON files, external APIs, cached data). It specifically means the server's SQL database accessed through Sequelize ORM and exposed via GraphQL resolvers.
 

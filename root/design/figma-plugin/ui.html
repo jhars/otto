@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Import Otto Design</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #333;
+    }
+    
+    h2 {
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+    }
+    
+    .section {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #000;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 300px;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 11px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #18a0fb;
+      box-shadow: 0 0 0 2px rgba(24, 160, 251, 0.2);
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    
+    .primary {
+      background: #18a0fb;
+      color: white;
+    }
+    
+    .primary:hover {
+      background: #0d8ce8;
+    }
+    
+    .primary:active {
+      background: #0b7dd1;
+    }
+    
+    .primary:disabled {
+      background: #b0b0b0;
+      cursor: not-allowed;
+    }
+    
+    .secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+    
+    .secondary:hover {
+      background: #e0e0e0;
+    }
+    
+    .message {
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      display: none;
+    }
+    
+    .message.success {
+      background: #d4f4dd;
+      color: #0d7d2d;
+      border: 1px solid #8fd4a4;
+    }
+    
+    .message.error {
+      background: #ffd4d4;
+      color: #c92a2a;
+      border: 1px solid #ff8787;
+    }
+    
+    .message.show {
+      display: block;
+    }
+    
+    .info {
+      padding: 12px;
+      background: #f9f9f9;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+    
+    .info strong {
+      color: #000;
+      font-weight: 600;
+    }
+    
+    .example {
+      margin-top: 8px;
+      padding: 8px;
+      background: #fff;
+      border-radius: 3px;
+      font-family: 'Monaco', monospace;
+      font-size: 10px;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    
+    .example:hover {
+      background: #f5f5f5;
+      color: #333;
+    }
+    
+    code {
+      font-family: 'Monaco', monospace;
+      background: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Import Otto Design</h2>
+  
+  <div id="message" class="message"></div>
+  
+  <div class="info">
+    <strong>How to use:</strong><br>
+    1. Export a component using the code-to-figma tool<br>
+    2. Copy the JSON from <code>exports-react-native-to-figma/</code><br>
+    3. Paste below and click Import<br>
+    <div class="example" onclick="loadExample()">
+      💡 Click here to load example JSON
+    </div>
+  </div>
+  
+  <div class="section">
+    <label for="jsonInput">Paste JSON Export:</label>
+    <textarea 
+      id="jsonInput" 
+      placeholder='{"component":"MyComponent","figmaStructure":{...}}'
+      autofocus
+    ></textarea>
+  </div>
+  
+  <div class="button-group">
+    <button class="primary" id="importBtn" onclick="importJSON()">
+      Import Component
+    </button>
+    <button class="secondary" onclick="cancel()">
+      Cancel
+    </button>
+  </div>
+
+  <script>
+    const jsonInput = document.getElementById('jsonInput');
+    const importBtn = document.getElementById('importBtn');
+    const messageEl = document.getElementById('message');
+    
+    function showMessage(text, type) {
+      messageEl.textContent = text;
+      messageEl.className = `message ${type} show`;
+      setTimeout(() => {
+        messageEl.className = 'message';
+      }, 5000);
+    }
+    
+    function importJSON() {
+      const json = jsonInput.value.trim();
+      
+      if (!json) {
+        showMessage('Please paste JSON data', 'error');
+        return;
+      }
+      
+      try {
+        JSON.parse(json); // Validate JSON
+        importBtn.disabled = true;
+        importBtn.textContent = 'Importing...';
+        
+        parent.postMessage({
+          pluginMessage: {
+            type: 'import-json',
+            json: json
+          }
+        }, '*');
+      } catch (e) {
+        showMessage('Invalid JSON: ' + e.message, 'error');
+      }
+    }
+    
+    function cancel() {
+      parent.postMessage({
+        pluginMessage: { type: 'cancel' }
+      }, '*');
+    }
+    
+    function loadExample() {
+      const example = {
+        "component": "ExampleComponent",
+        "sourceFile": "laxFan/src/views/Example.tsx",
+        "exportDate": "2025-12-08",
+        "figmaStructure": {
+          "name": "View",
+          "type": "FRAME",
+          "fills": [{
+            "type": "SOLID",
+            "color": { "r": 0.06, "g": 0.2, "b": 0.38, "a": 1 }
+          }],
+          "layoutMode": "VERTICAL",
+          "paddingLeft": 20,
+          "paddingRight": 20,
+          "paddingTop": 20,
+          "paddingBottom": 20,
+          "itemSpacing": 16,
+          "children": [
+            {
+              "name": "Title",
+              "type": "TEXT",
+              "characters": "Example Component",
+              "fontName": {
+                "family": "Inter",
+                "style": "Bold"
+              },
+              "fontSize": 24,
+              "fills": [{
+                "type": "SOLID",
+                "color": { "r": 1, "g": 1, "b": 1, "a": 1 }
+              }]
+            },
+            {
+              "name": "Subtitle",
+              "type": "TEXT",
+              "characters": "This is an example imported from Otto",
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular"
+              },
+              "fontSize": 14,
+              "fills": [{
+                "type": "SOLID",
+                "color": { "r": 0.8, "g": 0.8, "b": 0.8, "a": 1 }
+              }]
+            }
+          ]
+        }
+      };
+      
+      jsonInput.value = JSON.stringify(example, null, 2);
+      showMessage('Example loaded! Click Import to try it.', 'success');
+    }
+    
+    // Listen for messages from plugin
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      
+      if (msg.type === 'success') {
+        showMessage(msg.message, 'success');
+        importBtn.disabled = false;
+        importBtn.textContent = 'Import Component';
+        jsonInput.value = '';
+      } else if (msg.type === 'error') {
+        showMessage('Error: ' + msg.message, 'error');
+        importBtn.disabled = false;
+        importBtn.textContent = 'Import Component';
+      }
+    };
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      // ESC to close plugin
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cancel();
+      }
+      
+      // Cmd/Ctrl+Enter to import
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        importJSON();
+      }
+    });
+    
+    // Auto-focus the text area when plugin opens
+    // Multiple approaches to ensure it works in Figma's iframe
+    function focusTextarea() {
+      jsonInput.focus();
+      jsonInput.select();
+    }
+    
+    // Try immediately
+    focusTextarea();
+    
+    // Try on DOM ready
+    document.addEventListener('DOMContentLoaded', focusTextarea);
+    
+    // Try on window load
+    window.addEventListener('load', focusTextarea);
+    
+    // Try with slight delay (most reliable for Figma)
+    setTimeout(focusTextarea, 100);
+    setTimeout(focusTextarea, 300);
+  </script>
+</body>
+</html>
+

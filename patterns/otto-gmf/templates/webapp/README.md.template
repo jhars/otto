@@ -111,6 +111,6 @@ eas build --platform web --profile production
 
 ## Related Documentation
 
-- [GMF WebApp Architecture](../../resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md)
-- [GMF Fullstack Workflow](../../resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md)
-- [Centralized Type System](../../resources/gql-mcp-fullstack-code-designer/docs/CENTRALIZED_TYPE_SYSTEM.md)
+- [GMF WebApp Architecture](../../patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md)
+- [GMF Fullstack Workflow](../../patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md)
+- [Centralized Type System](../../patterns/otto-gmf/docs/CENTRALIZED_TYPE_SYSTEM.md)

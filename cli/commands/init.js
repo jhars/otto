@@ -18,7 +18,18 @@ import { writeProjectConfig, readConfig } from '../lib/projectConfig.js';
 import { applyGitMode, GIT_MODES, collectAppDirs } from '../lib/gitMode.js';
 import { linkRepo, collectLinkedDirs, inferLinkMechanism, ROLE_SLOTS } from '../lib/linkRepo.js';
 import { inferStackAppRole, buildNetworkArchitecture } from '../../root/engine/src/config/stackArchitecture.js';
+import { detectDevOps } from '../../root/engine/src/config/detectDevOps.js';
 import { syncAppCommands } from '../../root/engine/src/config/appCommands.js';
+import { installAgentGitGuard } from '../../tools/install-agent-git-guard.js';
+import {
+  ottolinePaths,
+  ottolineInstalled,
+  ottolineBuilt,
+  buildOttoline,
+  detectAgentKeys,
+  writeOttolineProjectConfig,
+  writeOttolineLauncher,
+} from '../lib/ottoline.js';
 
 /** Expand a leading ~ and resolve to an absolute path. */
 function expandPath(p) {
@@ -52,6 +63,11 @@ const GIT_MODE_CHOICES = [
   { label: 'per-app — an independent repo inside each app dir (isolated)', value: 'per-app' },
   { label: 'linked — attach pre-existing repos in place; each keeps its own git', value: 'linked' },
 ];
+const INFRA_CHOICES = [
+  { label: 'Pre-existing infrastructure — integrate hosting that is already in place', value: 'existing' },
+  { label: 'Set up the standardized AWS server and network (Option B blueprint in infra/)', value: 'standard-aws' },
+  { label: 'Decide later', value: 'later' },
+];
 
 function parseArgs(argv) {
   const args = { _: [], yes: false, skipInstall: false, noGit: false };
@@ -75,12 +91,66 @@ function parseArgs(argv) {
       case '--database': case '--db': args.database = argv[++i]; break;
       case '--db-name': args.dbName = argv[++i]; break;
       case '--git-mode': args.gitMode = argv[++i]; break;
+      case '--infra': args.infra = argv[++i]; break;
+      case '--infra-path': args.infraPath = argv[++i]; break;
+      case '--infra-note': args.infraNote = argv[++i]; break;
+      case '--ottoline': args.ottoline = true; break;
+      case '--no-ottoline': args.ottoline = false; break;
+      case '--ottoline-agent': args.ottolineAgent = argv[++i]; break;
+      case '--ottoline-effort': args.ottolineEffort = argv[++i]; break;
+      case '--ottoline-allow-shell': args.ottolineAllowShell = true; break;
+      case '--ottoline-build': args.ottolineBuild = true; break;
+      case '--no-ottoline-build': args.ottolineBuild = false; break;
+      case '--launch-ottoline': args.launchOttoline = true; break;
+      case '--scaffold-new': case '--scaffold': args.scaffoldNew = true; break;
+      case '--preset': args.preset = argv[++i]; break;
       default:
         if (a.startsWith('--')) { /* ignore unknown flag */ }
         else args._.push(a);
     }
   }
+  if (args.preset) applyPreset(args);
   return args;
+}
+
+/**
+ * Named "seated" init presets — pre-fill a set of answers so a repeated setup
+ * jumps straight to the step you care about. Only unset fields are filled, so
+ * explicit flags always win over the preset.
+ */
+const PRESETS = {
+  // Native macOS admin/productivity client (server + client), no stack/db yet.
+  // Leaves OttoLine prompts interactive so init lands on "Set up OttoLine?".
+  'mac-admin': {
+    dir: '.',
+    description:
+      "app for connecting all the digitally administriative mundane tasks on this pour soul's machine",
+    stackMode: 'none',
+    gitMode: 'universal',
+    type: 'mobile', // #2 client + server — a native macOS app, not a web app
+    database: 'none',
+    scaffoldNew: true,
+  },
+};
+
+/** Fill args from a named preset for any field the user did not set explicitly. */
+function applyPreset(args) {
+  const preset = PRESETS[args.preset];
+  if (!preset) {
+    warn(`unknown preset "${args.preset}"; available: ${Object.keys(PRESETS).join(', ') || '(none)'}`);
+    return;
+  }
+  if (args._.length === 0 && preset.dir) args._.push(preset.dir);
+  const dirArg = args._[0] || preset.dir || '.';
+  const dir = dirArg === '.' ? process.cwd() : path.resolve(process.cwd(), dirArg);
+  if (args.name === undefined) args.name = path.basename(dir);
+  const setIfUnset = (k, v) => { if (v !== undefined && args[k] === undefined) args[k] = v; };
+  setIfUnset('description', preset.description);
+  setIfUnset('stackMode', preset.stackMode);
+  setIfUnset('gitMode', preset.gitMode);
+  setIfUnset('type', preset.type);
+  setIfUnset('database', preset.database);
+  if (preset.scaffoldNew && args.scaffoldNew === undefined) args.scaffoldNew = true;
 }
 
 function indexOfValue(choices, value, fallback = 0) {
@@ -210,21 +280,7 @@ function writeStubPackage(dir, name, angular = false) {
 }
 
 function writeHooks(projectDir, ottoHome) {
-  const hookScript = path.join(ottoHome, 'root', 'hooks', 'otto-hook.js');
-  const hooks = {
-    version: '1.0',
-    hooks: { 'command-submit': { enabled: true, pattern: '^/otto-.*', handler: 'otto-context-injector' } },
-    handlers: {
-      'otto-context-injector': {
-        type: 'script',
-        script: hookScript,
-        env: { OTTO_HOME: ottoHome, PROJECT_ROOT: '.' },
-      },
-    },
-    contextInjection: { enabled: true, strategy: 'prepend', priority: ['CRITICAL', 'HIGH'], maxContextSize: '200000' },
-  };
-  fs.mkdirSync(path.join(projectDir, '.cursor'), { recursive: true });
-  fs.writeFileSync(path.join(projectDir, '.cursor', 'hooks.json'), JSON.stringify(hooks, null, 2) + '\n');
+  installAgentGitGuard(projectDir, ottoHome);
 }
 
 /** Wire MCP only (no pattern → no command resolve). Used for none / autodetect. */
@@ -315,6 +371,105 @@ function defaultEndpoints(database) {
   return out;
 }
 
+function normalizeInfraIntent(value) {
+  const v = String(value || '').trim().toLowerCase();
+  if (['existing', 'preexisting', 'pre-existing'].includes(v)) return 'existing';
+  if (['standard-aws', 'aws', 'standard'].includes(v)) return 'standard-aws';
+  if (['later', 'skip', 'none'].includes(v)) return 'later';
+  return null;
+}
+
+function projectSlug(name) {
+  const s = String(name || 'app').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return s || 'app';
+}
+
+function infraPathForConfig(projectDir, abs) {
+  const rel = path.relative(projectDir, abs);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return abs;
+  return rel.split(path.sep).join('/');
+}
+
+/**
+ * Hosting choice. `later` is the non-interactive default so `--yes` does not
+ * scaffold AWS. `--infra-path` implies existing infrastructure.
+ */
+async function resolveInfrastructure(p, args) {
+  let intent = normalizeInfraIntent(args.infra);
+  if (args.infra && !intent) {
+    warn(`unknown --infra "${args.infra}"; use existing, standard-aws, or later`);
+  }
+  if (!intent && args.infraPath) intent = 'existing';
+  if (!intent) {
+    intent = await p.askChoice('Hosting and network infrastructure', INFRA_CHOICES, 2);
+  }
+
+  if (intent === 'standard-aws') {
+    info('Otto will copy the standardized AWS blueprint into infra/ (VPC, no load balancer, Caddy, Graviton EC2, managed RDS). It does not deploy to AWS.');
+    return { intent, provider: 'aws', blueprint: 'option-b', dir: 'infra' };
+  }
+
+  if (intent === 'existing') {
+    let raw = args.infraPath;
+    if (raw === undefined) {
+      raw = await p.ask('Path to existing infrastructure (folder of IaC, or blank if it lives only in the cloud account)', '');
+    }
+    const note = args.infraNote !== undefined
+      ? args.infraNote
+      : await p.ask('Short description of that infrastructure (blank to skip)', '');
+    const out = { intent: 'existing' };
+    if (raw && String(raw).trim()) {
+      out.path = expandPath(String(raw).trim());
+      if (!fs.existsSync(out.path)) warn(`infrastructure path does not exist yet: ${out.path}`);
+    }
+    if (note && String(note).trim()) out.note = String(note).trim();
+    return out;
+  }
+
+  return { intent: 'later' };
+}
+
+function copyTree(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === 'cdk.out') continue;
+    const from = path.join(src, entry.name);
+    const to = path.join(dest, entry.name);
+    if (entry.isDirectory()) copyTree(from, to);
+    else if (!entry.isSymbolicLink()) fs.copyFileSync(from, to);
+  }
+}
+
+/** Copy root/templates/infra into the project's infra/ slot. Does not deploy. */
+function copyInfraBlueprint(ottoHome, projectDir, projectName) {
+  const src = path.join(ottoHome, 'root', 'templates', 'infra');
+  const dest = path.join(projectDir, 'infra');
+  if (!fs.existsSync(src)) {
+    warn('standardized AWS blueprint template is missing from this Otto install');
+    return false;
+  }
+  if (fs.existsSync(dest) && fs.readdirSync(dest).some((name) => name !== '.gitkeep')) {
+    warn('infra/ already has files; left it in place');
+    return false;
+  }
+  copyTree(src, dest);
+  const slug = projectSlug(projectName);
+  const hosting = path.join(dest, 'lib', 'config', 'hosting-config.ts');
+  if (fs.existsSync(hosting)) {
+    const text = fs.readFileSync(hosting, 'utf8')
+      .replace("projectName: 'otto-app'", `projectName: '${slug}'`)
+      .replace('otto-app-scraped-data-', `${slug}-scraped-data-`);
+    fs.writeFileSync(hosting, text);
+  }
+  const pkgPath = path.join(dest, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    pkg.name = `${slug}-infra`;
+    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+  }
+  return true;
+}
+
 /**
  * Prompt (or resolve from flags) for Tech Stack mode + CODE.
  * Returns { mode, pattern, stackCode }.
@@ -380,7 +535,7 @@ async function resolveTechStack(p, args, { ottoHome, detected }) {
   return { mode: 'none', pattern: null, stackCode: null };
 }
 
-function writeSetupPlan({ projectDir, projectName, description, pattern, stackCode, stackMode, type, roles, database, dbName, gitMode, apps, detected, links = {}, networkArchitecture = null }) {
+function writeSetupPlan({ projectDir, projectName, description, pattern, stackCode, stackMode, type, roles, database, dbName, gitMode, apps, detected, links = {}, networkArchitecture = null, infrastructure = null, devops = null }) {
   const lines = [];
   lines.push(`# ${projectName} — otto SETUP_PLAN`);
   lines.push('');
@@ -462,6 +617,21 @@ function writeSetupPlan({ projectDir, projectName, description, pattern, stackCo
       lines.push('');
     }
   }
+  lines.push('## Hosting and network infrastructure');
+  if (infrastructure?.intent === 'standard-aws') {
+    lines.push('- Choice: set up the standardized AWS blueprint (Option B) in `infra/`.');
+    lines.push('- Topology: one VPC, no load balancer, Caddy on the instance, Graviton-class EC2, managed RDS.');
+    lines.push('- Init copies the blueprint only. It does not deploy to AWS.');
+    lines.push('- Edit `infra/lib/config/hosting-config.ts`, then use `/otto-infrastructure` for the hosting work.');
+  } else if (infrastructure?.intent === 'existing') {
+    lines.push('- Choice: integrate pre-existing infrastructure.');
+    if (infrastructure.path) lines.push(`- Path: \`${infrastructure.path}\``);
+    if (infrastructure.note) lines.push(`- Note: ${infrastructure.note}`);
+  } else {
+    lines.push('- Choice: decide later. Run `/otto-infrastructure` when you are ready.');
+  }
+  if (devops?.summary) lines.push(`- DevOps: ${devops.summary}`);
+  lines.push('');
   lines.push('## Git strategy');
   lines.push(`- Mode: \`${gitMode}\``);
   if (gitMode === 'per-app') {
@@ -487,6 +657,128 @@ function writeSetupPlan({ projectDir, projectName, description, pattern, stackCo
   lines.push('5. Launch `otto dashboard` to watch app status, engine events, and errors.');
   lines.push('');
   fs.writeFileSync(path.join(projectDir, 'SETUP_PLAN.md'), lines.join('\n'));
+}
+
+const OTTOLINE_AGENT_CHOICES = [
+  { label: 'Auto — pick the best available agent', value: 'auto' },
+  { label: 'Cursor agents (via the Cursor SDK)', value: 'cursor' },
+  { label: 'Claude (via the Anthropic API)', value: 'claude' },
+];
+const OTTOLINE_EFFORT_CHOICES = [
+  { label: 'medium — balanced', value: 'medium' },
+  { label: 'low — fast', value: 'low' },
+  { label: 'high — thorough', value: 'high' },
+];
+
+/**
+ * Gather OttoLine answers during the interactive phase (actions run later, once
+ * the project directory exists). Returns { enabled, agent, effort, allowShell,
+ * build, launch } or { enabled:false, missing? }.
+ */
+async function resolveOttolineOptions(p, args, { ottoHome }) {
+  if (args.ottoline === false) return { enabled: false };
+  if (!ottolineInstalled(ottoHome)) return { enabled: false, missing: true };
+
+  const enabled = args.ottoline === true
+    ? true
+    : await p.askYN('Set up the OttoLine unified agent console (AI + editor + shell) for this project?', true);
+  if (!enabled) return { enabled: false };
+
+  const agent = args.ottolineAgent ?? (await p.askChoice('Default OttoLine agent', OTTOLINE_AGENT_CHOICES, 0));
+  const effort = args.ottolineEffort ?? (await p.askChoice('Default effort / reasoning level', OTTOLINE_EFFORT_CHOICES, 0));
+  const allowShell = args.ottolineAllowShell ?? (await p.askYN('Allow OttoLine to run shell commands by default?', false));
+
+  let build;
+  if (args.ottolineBuild !== undefined) build = args.ottolineBuild;
+  else if (ottolineBuilt(ottoHome)) build = false; // already built
+  else build = await p.askYN('Build OttoLine now (needed before first run)?', true);
+
+  // Launching is only ever opt-in via flag — `otto init` may run headless/CI.
+  const launch = args.launchOttoline === true;
+
+  return { enabled: true, agent, effort, allowShell, build, launch };
+}
+
+/**
+ * Perform the OttoLine setup actions: write per-project (non-secret) defaults,
+ * build the bundle if needed, write a project launcher, and report which agents
+ * are available based on detected API keys. Returns info used by the summary
+ * and SETUP_PLAN section.
+ */
+async function applyOttolineSetup({ projectDir, ottoHome, opts }) {
+  step('setting up OttoLine (unified agent console)');
+
+  // 1) Per-project defaults (never secrets).
+  const settings = { controls: { effort: opts.effort, allowShell: opts.allowShell } };
+  if (opts.agent && opts.agent !== 'auto') settings.preferredProvider = opts.agent;
+  const cfgPath = writeOttolineProjectConfig(projectDir, settings);
+  ok(`wrote ${path.relative(projectDir, cfgPath)} (project defaults)`);
+
+  // 2) Build if requested and not already built.
+  let built = ottolineBuilt(ottoHome);
+  if (opts.build && !built) {
+    step('building ottoline…');
+    const r = buildOttoline(ottoHome);
+    if (r.ok) { ok('ottoline built'); built = true; }
+    else warn(`ottoline ${r.step} failed (exit ${r.status}); build later with: cd ${ottolinePaths(ottoHome).pkgDir} && npm install && npm run build`);
+  } else if (built) {
+    info('ottoline is already built');
+  } else {
+    info('skipped build; `otto ottoline` will build it on first run');
+  }
+
+  // 3) Project launcher.
+  const launcher = writeOttolineLauncher(projectDir, ottoHome);
+  ok(`wrote ${path.relative(projectDir, launcher)} (project launcher)`);
+
+  // 4) Report available agents from detected keys (presence only — no values).
+  const keys = detectAgentKeys();
+  const agents = [];
+  if (keys.cursor) agents.push('Cursor');
+  if (keys.anthropic) agents.push('Claude');
+  if (agents.length) {
+    ok(`agents ready: ${agents.join(' + ')}`);
+  } else {
+    warn('no API keys detected — OttoLine will have no agents until you set one');
+    info('set CURSOR_API_KEY and/or ANTHROPIC_API_KEY in your environment, or add them under');
+    info(`  "apiKeys" in ${keys.userConfigPath}`);
+  }
+
+  return { built, keys, agents, cfgPath, launcher };
+}
+
+/** Append an OttoLine section to the project's SETUP_PLAN.md hand-off. */
+function appendOttolineSetupPlan(projectDir, { opts, info }) {
+  const lines = [];
+  lines.push('');
+  lines.push('## OttoLine — unified agent console');
+  lines.push('');
+  lines.push('`ottoline` is a terminal-first console (AI agent + text editor + shell) that runs *alongside* this project while it is open in Cursor. It was wired up by `otto init`.');
+  lines.push('');
+  lines.push('**Launch it:**');
+  lines.push('- `otto ottoline` from the project root, or');
+  lines.push('- `.otto/ottoline` (the generated project launcher).');
+  lines.push('');
+  lines.push('**Defaults for this project** (`.otto/ottoline.json`):');
+  lines.push(`- Agent: \`${opts.agent}\``);
+  lines.push(`- Effort: \`${opts.effort}\``);
+  lines.push(`- Shell commands: ${opts.allowShell ? 'allowed by default' : 'disabled (enable in-session with `:allow-shell`)'}`);
+  lines.push('');
+  if (info.agents && info.agents.length) {
+    lines.push(`**Agents detected:** ${info.agents.join(' + ')} (API keys found).`);
+  } else {
+    lines.push('**No agents yet** — set an API key to enable them:');
+    lines.push('- `export CURSOR_API_KEY=…` — Cursor agents (via the Cursor SDK)');
+    lines.push('- `export ANTHROPIC_API_KEY=…` — Claude (via the Anthropic API)');
+    lines.push(`- …or add them under \`"apiKeys"\` in \`${info.keys.userConfigPath}\`.`);
+  }
+  lines.push('- Secrets are **never** written to this project; OttoLine reads them from the environment or your user config.');
+  lines.push('');
+  if (!info.built) {
+    lines.push('**First run builds it:** `otto ottoline` builds the bundle automatically if it is missing.');
+    lines.push('');
+  }
+  fs.appendFileSync(path.join(projectDir, 'SETUP_PLAN.md'), lines.join('\n'));
 }
 
 export async function runInit(argv, { ottoHome }) {
@@ -552,7 +844,8 @@ export async function runInit(argv, { ottoHome }) {
   const resolveRole = async (role, linkFlag, defaultName) => {
     const nameFlag = role === 'server' ? args.server : role === 'client' ? args.client : args.webapp;
     let target = linkFlag ? expandPath(linkFlag) : null;
-    if (!target) {
+    // --scaffold-new skips the "link an existing folder?" prompt (always scaffold).
+    if (!target && !args.scaffoldNew) {
       const prompt = linkOnly
         ? `Path to existing ${role} repo to link (blank to skip)`
         : `Existing ${role} folder to link (path), or blank to scaffold new`;
@@ -565,6 +858,8 @@ export async function runInit(argv, { ottoHome }) {
       return nameFlag || path.basename(target);
     }
     if (linkOnly) return null; // linked mode never scaffolds new folders
+    // With --scaffold-new, take the flag/default name without prompting.
+    if (args.scaffoldNew) return nameFlag || defaultName;
     return nameFlag || (await p.ask(`${role} directory name`, defaultName));
   };
 
@@ -592,6 +887,13 @@ export async function runInit(argv, { ottoHome }) {
       info('link repos later with: otto link <role> <path>');
     }
   }
+
+  // Hosting: integrate what already exists, or copy the standardized AWS blueprint.
+  // Asked for every stack mode, including auto-detect. `--yes` defaults to later.
+  const infrastructureAns = await resolveInfrastructure(p, args);
+
+  // OttoLine unified agent console — gather answers now; actions run after scaffold.
+  const ottolineOpts = await resolveOttolineOptions(p, args, { ottoHome });
 
   p.close();
 
@@ -635,9 +937,25 @@ export async function runInit(argv, { ottoHome }) {
     ...(stackMode === 'autodetect' ? { _awaitingDetect: true } : {}),
   };
 
+  if (infrastructureAns.path) {
+    infrastructureAns.path = infraPathForConfig(projectDir, infrastructureAns.path);
+  }
+  fields.infrastructure = infrastructureAns;
+
   console.log('');
   step(`creating project at ${c.bold(projectDir)}`);
   fs.mkdirSync(projectDir, { recursive: true });
+
+  if (infrastructureAns.intent === 'standard-aws') {
+    if (copyInfraBlueprint(ottoHome, projectDir, projectName)) {
+      ok('copied standardized AWS blueprint into infra/');
+      info('edit infra/lib/config/hosting-config.ts — this does not deploy to AWS');
+    }
+  }
+
+  const infraExtra = infrastructureAns.path ? [path.resolve(projectDir, infrastructureAns.path)] : [];
+  fields.devops = detectDevOps(projectDir, { extraPaths: infraExtra });
+  if (fields.devops.defined) info(fields.devops.summary);
 
   // 1. Write config
   writeProjectConfig(projectDir, fields);
@@ -678,9 +996,9 @@ export async function runInit(argv, { ottoHome }) {
     if (scaffolded.length) ok(`scaffolded role folders: ${scaffolded.join(', ')}`);
   }
 
-  // 3. .cursor/hooks.json (pattern ^/otto-.*)
+  // 3. Agent git guard: always-on rule + beforeShellExecution hook.
   writeHooks(projectDir, ottoHome);
-  ok('wrote .cursor/hooks.json');
+  ok('installed agent git guard (.cursor/rules + .cursor/hooks.json)');
 
   // 4. Install commands (needs a CODE/pattern) or MCP-only for none/autodetect
   if (!args.skipInstall) {
@@ -708,6 +1026,8 @@ export async function runInit(argv, { ottoHome }) {
     });
     const names = appCmds.written.map((w) => `/${w.name}`);
     if (names.length) ok(`application commands: ${names.join(' ')}`);
+    const userNames = (appCmds.userTypes?.written || []).map((w) => `/${w.name}`);
+    if (userNames.length) ok(`user-type commands: ${userNames.join(' ')}`);
   } catch (e) {
     warn(`could not write application commands: ${e.message}`);
   }
@@ -726,9 +1046,19 @@ export async function runInit(argv, { ottoHome }) {
   writeSetupPlan({
     projectDir, projectName, description, pattern, stackCode, stackMode,
     type, roles, database, dbName, gitMode, apps, detected, links: linkMeta,
-    networkArchitecture,
+    networkArchitecture, infrastructure: infrastructureAns, devops: fields.devops,
   });
   ok('wrote SETUP_PLAN.md (agent hand-off)');
+
+  // 7. OttoLine unified agent console — set it up to run alongside this project.
+  let ottolineInfo = null;
+  if (ottolineOpts.enabled) {
+    ottolineInfo = await applyOttolineSetup({ projectDir, ottoHome, opts: ottolineOpts });
+    appendOttolineSetupPlan(projectDir, { opts: ottolineOpts, info: ottolineInfo });
+    ok('updated SETUP_PLAN.md with the OttoLine section');
+  } else if (ottolineOpts.missing) {
+    info('ottoline package not found in this otto repo; skipped agent-console setup');
+  }
 
   // ---- Summary ----
   console.log('');
@@ -745,7 +1075,29 @@ export async function runInit(argv, { ottoHome }) {
     console.log('    ' + c.gray('# choose a CODE later, then ') + c.cyan('otto install . <pattern-id>'));
   }
   console.log('    ' + c.cyan('otto dashboard') + c.gray('   # watch app status + engine events'));
+  if (infrastructureAns.intent === 'standard-aws') {
+    console.log('    ' + c.gray('# fill infra/lib/config/hosting-config.ts, then ') + c.cyan('/otto-infrastructure'));
+  } else if (infrastructureAns.intent === 'existing') {
+    console.log('    ' + c.gray('# integrate the recorded hosting with ') + c.cyan('/otto-infrastructure'));
+  }
+  if (ottolineInfo) {
+    console.log('    ' + c.cyan('otto ottoline') + c.gray('   # unified agent console (AI + editor + shell)'));
+  }
   console.log('');
+
+  // Optional auto-launch (opt-in via --launch-ottoline).
+  if (ottolineOpts.enabled && ottolineOpts.launch) {
+    if (ottolineInfo?.built) {
+      step('launching ottoline…');
+      spawnSync('node', [ottolinePaths(ottoHome).entry, projectDir], {
+        stdio: 'inherit',
+        env: { ...process.env, OTTO_HOME: ottoHome },
+      });
+    } else {
+      warn('cannot launch ottoline: it is not built yet (run `otto ottoline` to build + launch)');
+    }
+  }
+
   return 0;
 }
 

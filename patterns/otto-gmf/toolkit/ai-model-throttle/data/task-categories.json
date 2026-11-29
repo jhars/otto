@@ -1,0 +1,102 @@
+{
+  "version": "0.1.0",
+  "description": "GMF task categories for model selection classification",
+  "categories": {
+    "schema-design": {
+      "description": "Creating or modifying GraphQL schema definitions",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["schema", "type", "input", "mutation", "query", "subscription"],
+        "file_patterns": ["*.graphql", "schema.ts"]
+      }
+    },
+    "resolver-implementation": {
+      "description": "Writing GraphQL resolver functions",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["resolver", "context", "parent", "args"],
+        "file_patterns": ["*Resolvers.ts", "resolvers/*.ts"]
+      }
+    },
+    "model-creation": {
+      "description": "Sequelize model definitions and associations",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["model", "sequelize", "belongsTo", "hasMany", "association"],
+        "file_patterns": ["models/*.ts", "*.model.ts"]
+      }
+    },
+    "migration-generation": {
+      "description": "Database migration creation and modification",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["migration", "addColumn", "createTable", "queryInterface"],
+        "file_patterns": ["migrations/*.ts", "migrations/*.js"]
+      }
+    },
+    "client-query-hook": {
+      "description": "Apollo client queries, mutations, and hooks",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["useQuery", "useMutation", "gql", "apollo"],
+        "file_patterns": ["*._queries.ts", "*._hooks.ts"]
+      }
+    },
+    "component-creation": {
+      "description": "React Native component development",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["component", "View", "Text", "StyleSheet", "props"],
+        "file_patterns": ["*.tsx", "components/*.tsx"]
+      }
+    },
+    "style-system": {
+      "description": "GMF style architecture and theming",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["style", "theme", "spacing", "colors"],
+        "file_patterns": ["*Styles.ts", "styles/*.ts"]
+      }
+    },
+    "debugging": {
+      "description": "Bug investigation, diagnosis, and fixes",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["bug", "error", "fix", "issue", "broken", "not working"],
+        "file_patterns": []
+      }
+    },
+    "refactoring": {
+      "description": "Code restructuring without behavior change",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["refactor", "restructure", "reorganize", "clean up"],
+        "file_patterns": []
+      }
+    },
+    "architecture": {
+      "description": "System design and architectural decisions",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["architecture", "design", "structure", "pattern", "approach"],
+        "file_patterns": []
+      }
+    },
+    "codegen-execution": {
+      "description": "Running GMF codegen commands",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["codegen", "generate", "gmf command"],
+        "file_patterns": []
+      }
+    },
+    "fullstack-feature": {
+      "description": "End-to-end feature implementation across stack",
+      "examples_collected": 0,
+      "signals": {
+        "keywords": ["feature", "fullstack", "end-to-end", "complete"],
+        "file_patterns": []
+      }
+    }
+  }
+}

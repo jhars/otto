@@ -196,4 +196,4 @@ GMF ships with **AWS Cognito** as the reference auth implementation (optional bo
 | Supabase | `@supabase/supabase-js` | `@supabase/supabase-js` | Supported, add manually |
 | Custom JWT | `jwt-decode` | `jsonwebtoken` | Supported, add manually |
 
-When using Cognito, the `gmf-init.sh` script can optionally install the Cognito packages in both client and server. The setup questionnaire (`/gmf-fullstack-new-app-setup-guide`) will ask which auth provider to use.
+When using Cognito, add the Cognito packages in both the client and server roles. `/otto-fullstack-new-app-setup-guide` asks which auth provider to use.

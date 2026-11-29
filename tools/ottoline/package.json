@@ -1,0 +1,54 @@
+{
+  "name": "ottoline",
+  "version": "0.1.0",
+  "description": "ottoline — a terminal-first unified agent console: Cursor agents (via @cursor/sdk) + an external Claude agent (Anthropic API), a built-in editor, and shell access on one command line, operating inside an Otto project.",
+  "type": "module",
+  "bin": {
+    "ottoline": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "launcher",
+    "README.md",
+    "GETTING_STARTED.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/index.tsx",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "selfcheck": "tsx scripts/check-engine.mts && tsx scripts/check-tools.mts && tsx scripts/check-core.mts",
+    "prepare": "tsup",
+    "clean": "rm -rf dist",
+    "app:install": "cd desktop && npm install && npm run rebuild",
+    "app:dev": "npm run build && cd desktop && npm run dev",
+    "app:build": "npm run build && cd desktop && npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "otto",
+    "cursor",
+    "claude",
+    "agent",
+    "tui",
+    "ink",
+    "cli"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.132.0",
+    "@cursor/sdk": "^1.0.37",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "ink": "^5.2.1",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.3.0",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

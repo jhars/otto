@@ -3,6 +3,9 @@
 #
 # Resolves the active pattern's command set and writes:
 #   <repo>/.cursor/commands/otto-*.md
+#   <repo>/.cline/workflows/<name>.md
+#   <repo>/.cline/skills/<name>/SKILL.md
+#   <repo>/.continue/prompts/<name>.md
 #   <repo>/.cursor/mcp.json  (adds the "otto-engine" MCP server, unless present)
 #
 # After the universal set, resolve-commands.js overlays project-local commands
@@ -91,7 +94,14 @@ CMD_OUT="$REPO/.cursor/commands"
 if [ "$DRY_RUN" = true ]; then
   node "$OTTO_HOME/tools/resolve-commands.js" --pattern "$PATTERN" --config "$CONFIG" --print
   echo "(dry-run) would write commands to: $CMD_OUT"
+  echo "(dry-run) would write Cline workflows to: $REPO/.clinerules/workflows"
+  echo "(dry-run) would write Cline workflows to: $REPO/.cline/workflows"
+  echo "(dry-run) would write Cline terminal rule to: $REPO/.clinerules/terminal-safety.md"
+  echo "(dry-run) would write Cline skills to: $REPO/.cline/skills"
+  echo "(dry-run) would write Continue prompts to: $REPO/.continue/prompts"
   echo "(dry-run) would ensure MCP server 'otto-engine' in: $REPO/.cursor/mcp.json"
+  echo "(dry-run) would install the agent action guards (git push, AWS update, Terraform apply/destroy) into .cursor/rules and .cursor/hooks.json"
+  echo "(dry-run) would copy root/design/figma-plugin into $REPO/UIDesign/figma-plugin if missing"
   exit 0
 fi
 
@@ -105,4 +115,21 @@ ENGINE_INDEX="$OTTO_HOME/root/engine/src/index.js"
 node "$OTTO_HOME/tools/otto-ensure-mcp.cjs" "$MCP" "$ENGINE_INDEX"
 
 echo "  ✓ installed otto commands to $CMD_OUT"
+echo "  ✓ installed Cline workflows to $REPO/.clinerules/workflows"
+echo "  ✓ installed Cline workflows to $REPO/.cline/workflows"
+echo "  ✓ installed Cline terminal rule to $REPO/.clinerules/terminal-safety.md"
+echo "  ✓ installed Cline skills to $REPO/.cline/skills"
+echo "  ✓ installed Continue prompts to $REPO/.continue/prompts"
+
+# Copy the stack-neutral Figma plugin into UIDesign/ the first time.
+# A project that already has a manifest is left alone.
+PLUGIN_DST="$REPO/UIDesign/figma-plugin"
+if [ ! -f "$PLUGIN_DST/manifest.json" ]; then
+  mkdir -p "$PLUGIN_DST"
+  cp -R "$OTTO_HOME/root/design/figma-plugin/." "$PLUGIN_DST/"
+  echo "  ✓ installed Figma plugin to $PLUGIN_DST"
+else
+  echo "  · Figma plugin already present at $PLUGIN_DST"
+fi
+
 echo "✅ done. Restart Cursor to load the otto-engine MCP server."

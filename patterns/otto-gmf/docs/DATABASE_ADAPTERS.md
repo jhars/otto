@@ -11,7 +11,7 @@ The database adapter system allows the GMF preflight checks and database managem
 ### Configuration File Location
 
 ```
-resources/gql-mcp-fullstack-code-designer/config/database.config.json
+patterns/otto-gmf/adapter/config/database.config.json
 ```
 
 ### Configuration Schema

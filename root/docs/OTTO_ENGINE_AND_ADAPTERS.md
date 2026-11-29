@@ -40,6 +40,7 @@ flowchart LR
 - `otto_add_field` / `otto_add_relationship` / `otto_preview_schema` / `otto_confirm_schema`
 - `otto_generate` (delegates to adapter) / `otto_run_codegen` / `otto_preflight`
 - `otto_check_git_status` / `otto_create_branch`
+- `otto_set_design` / `otto_extract_design` / `otto_design_to_code` / `otto_code_to_design`
 
 ## The IR (framework-neutral)
 Field types are abstract tokens the adapter maps to concrete types:
@@ -57,7 +58,19 @@ An adapter module exports (default, or named `adapter`) an object. **Required:**
 - `generatePartial(ctx, parts[])` -> `GenerateResult`.
 - `runCodegen(ctx, targets[])` -> `{ commands[], notes[] }`.
 - `preflight(ctx, scope)` -> `{ checks[], notes[] }`.
-- `design(ctx, options)` -> `GenerateResult` (design -> code).
+- `design(ctx, options)` -> `GenerateResult` (design → code). Return `{ fallThrough: true }` when this adapter does not own that role.
+- `codeToDesign(ctx, options)` -> `{ components: [{ name, tree }], notes }` (code → Design IR). Same `fallThrough` rule.
+
+When the adapter does not implement those methods, the engine tries a **design profile**
+(`angular`, `react-webview`) keyed by the detected UI tech. Profiles cover the UI
+slice only. A Tauri or Electron app maps to its webview frontend (`src/`), never
+`src-tauri/` or native controls. Stacks with no profile (Flutter, .NET MAUI, native
+iOS/Android) still receive the Design IR; the agent authors the UI.
+
+Figma reads use `FIGMA_API_TOKEN` or `<repo>/.otto/figma.token`. The file URL lives
+in `<repo>/.otto/design-link.json` (no secrets), edited from the dashboard Figma tab.
+Code → Figma writes `UIDesign/exports-to-figma/*.json` for the desktop plugin. The
+REST API does not create nodes.
 
 `ctx` = `{ config, ir, roles, logger }` where `roles` are resolved absolute paths for
 `client` / `server` / `webApps`, and `ir` is the current IR snapshot.

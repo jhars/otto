@@ -1,0 +1,15 @@
+{
+  "context": "my-app",
+  "permissionLevel": "stepId",
+  "environments": ["local"],
+  "steps": {
+    "example-step": {
+      "command": "echo 'Hello from terminal SDK'",
+      "cwd": ".",
+      "description": "Example step that echoes a message",
+      "environments": ["local"],
+      "params": [],
+      "showCommand": true
+    }
+  }
+}

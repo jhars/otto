@@ -13,7 +13,9 @@
  *     platform: "desktop",        // optional: client-role classification (desktop | mobile)
  *     files:    ["src-tauri/tauri.conf.json"],  // presence-based evidence (robust; no file read needed)
  *     deps:     ["@tauri-apps/api"],            // package.json dependency evidence (needs a readable package.json)
- *     anyOf:    true              // default true: any file/dep hit scores; false: all must match
+ *     depPrefixes: ["@strapi/"],  // optional: any dependency whose name starts with the prefix
+ *     anyOf:    true,             // default true: any file/dep hit scores; false: all must match
+ *     match:    "any"             // "any" | "all" | "dep-and-file" | "package-or-unreadable-file"
  *   }
  *
  * File markers are preferred over deps: `fs.existsSync` works even when a package.json
@@ -32,7 +34,28 @@
  * regardless of the framework used to build it. Web browser apps belong in `webApps`.
  */
 
-/** @typedef {{ tech: string, platform?: 'desktop'|'mobile', files?: string[], deps?: string[], anyOf?: boolean }} TechSignature */
+/** @typedef {{ tech: string, platform?: 'desktop'|'mobile', files?: string[], deps?: string[], depPrefixes?: string[], platformFiles?: string[], anyOf?: boolean, match?: 'any'|'all'|'dep-and-file'|'package-or-unreadable-file' }} TechSignature */
+
+/**
+ * Official Strapi npm scope. A dependency under this prefix is the Strapi
+ * platform. Generic paths such as `config/database.js` or `src/api` are not.
+ */
+export const STRAPI_PACKAGE_PREFIX = '@strapi/';
+
+/**
+ * Files that the Strapi CLI scaffolds and that other stacks do not.
+ * They count only when `package.json` cannot be read. A readable package.json
+ * without an `@strapi/*` dependency is not the Strapi platform.
+ */
+export const STRAPI_PLATFORM_FILES = [
+  '.strapi-updater.json',
+  'src/admin/app.example.js',
+  'src/admin/app.example.jsx',
+  'src/admin/app.example.ts',
+  'src/admin/app.example.tsx',
+  'src/admin/vite.config.example.js',
+  'src/admin/vite.config.example.ts',
+];
 
 /**
  * Database signatures scored against ANY app folder (server, webApps, or client).
@@ -88,10 +111,15 @@ export const DATABASE_DETECTORS = [
     anyOf: true,
   },
   {
+    // Strapi's own data layer. A database config file counts only together
+    // with the Strapi platform (an @strapi/* package, or a Strapi-only file
+    // when package.json cannot be read). config/database.js alone is not it.
     tech: 'strapi-db',
     files: ['config/database.js', 'config/database.ts'],
     deps: ['@strapi/strapi'],
-    anyOf: true,
+    depPrefixes: [STRAPI_PACKAGE_PREFIX],
+    platformFiles: STRAPI_PLATFORM_FILES,
+    match: 'dep-and-file',
   },
 ];
 
@@ -206,10 +234,14 @@ export const ROLE_DETECTORS = {
       anyOf: true,
     },
     {
+      // Explicit Strapi platform. A readable package.json matches only when it
+      // depends on @strapi/*. Strapi-only files are the fallback for an
+      // unreadable package.json — not config/database.js or src/api.
       tech: 'strapi',
-      files: ['config/database.js', 'config/database.ts', 'src/api'],
+      files: STRAPI_PLATFORM_FILES,
       deps: ['@strapi/strapi'],
-      anyOf: true,
+      depPrefixes: [STRAPI_PACKAGE_PREFIX],
+      match: 'package-or-unreadable-file',
     },
   ],
 

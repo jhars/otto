@@ -65,7 +65,7 @@ WebApps are the **third application tier** in the GMF architecture, alongside th
 ├── Commissioner/        # Mobile client domain
 ├── Leagues/             # Mobile client domain
 ├── Roster/              # Mobile client domain
-├── StatLineManagerApp/  # ← WebApp domain (<webapp-name>)
+├── AdminDashboardApp/   # ← WebApp domain (<webapp-name>)
 │   ├── resolvers.mts
 │   ├── mutations.mts
 │   ├── queries.mts
@@ -325,7 +325,7 @@ Run tasks via "Terminal > Run Task..." (Cmd+Shift+P):
 From command line:
 ```bash
 # Kill all webapp ports
-bash resources/gql-mcp-fullstack-code-designer/scripts/kill-webapp-ports.sh
+bash patterns/otto-gmf/scripts/kill-webapp-ports.sh
 
 # Kill specific port
 lsof -ti:3000 | xargs kill -9
@@ -386,7 +386,7 @@ The fastest way to create a new webApp is using the GMF scaffold script:
 
 ```bash
 # From /production
-bash resources/gql-mcp-fullstack-code-designer/scripts/create-webapp.sh <app-name> [options]
+bash patterns/otto-gmf/scripts/create-webapp.sh <app-name> [options]
 ```
 
 **Options:**
@@ -405,11 +405,11 @@ This allows running multiple webApps simultaneously without port conflicts.
 
 **Example:**
 ```bash
-# Create a new webApp called "league-admin"
-bash resources/gql-mcp-fullstack-code-designer/scripts/create-webapp.sh league-admin
+# Create a new webApp called "todo-admin"
+bash patterns/otto-gmf/scripts/create-webapp.sh todo-admin
 
 # Create with new Expo project
-bash resources/gql-mcp-fullstack-code-designer/scripts/create-webapp.sh league-admin --expo-init
+bash patterns/otto-gmf/scripts/create-webapp.sh todo-admin --expo-init
 ```
 
 ### What the Scaffold Script Creates
@@ -691,21 +691,21 @@ EXPO_PUBLIC_API_URL=https://your-production-api.com/graphql
 
 ---
 
-## Learnings from StatLineManager Build
+## Learnings from the first production webApp build
 
-These patterns and fixes were discovered while building the first production webApp (StatLineManager) and are now incorporated into the default template.
+These patterns and fixes were discovered while building the first production webApp and are now incorporated into the default template. The examples below use a neutral records-with-lock-flow domain; your product's real models live in your project's `otto.local`.
 
 ### Lock Flow Architecture
 
 Three-tier locking pattern: individual player game stats → bulk "Lock All" per game → "Lock Entire Week" aggregation. Each tier gates the next. The week lock button opens a pre-flight modal showing per-game readiness before confirming.
 
-### StatLine Model Discriminator
+### Record Type Discriminator
 
-`statLineType` ('GAME' | 'WEEK' | 'SEASON') discriminates records. A player gets one GAME StatLine per game, one WEEK (aggregated) per week, one SEASON per season.
+A `recordType` enum ('DETAIL' | 'PERIOD' | 'ROLLUP') discriminates records. An entity gets one DETAIL record per event, one PERIOD (aggregated) per period, one ROLLUP per cycle.
 
-### FantasyStatLine Stores Weighted Values
+### Derived Columns Store Computed Values
 
-Columns store weighted fantasy points (e.g., `goal = 2.0` for 1 goal × 2 weight), not raw stat counts. Calculated once at lock time, never recalculated.
+Columns store computed/weighted values (e.g., `weighted = raw × factor`), not raw counts. Calculated once at lock time, never recalculated.
 
 ### Batch Operation Pattern (`isBatchOperation`)
 
@@ -715,21 +715,21 @@ When doing batch mutations (e.g., lock all players in a game), pass `isBatchOper
 
 Before irreversible operations (like week lock), run a server-side pre-flight query to validate data integrity (check for duplicates, verify completeness) before showing the confirmation modal.
 
-### No StatLine↔Player Sequelize Association
+### Deliberately Omitted Sequelize Association
 
-`StatLines` has `playerId` column but no `belongsTo Players` in init-models. Must query Players separately and join in resolver code — don't use `include`.
+A child table can carry a `parentId` column with no `belongsTo` in init-models. When the association is intentionally omitted, query the parent separately and join in resolver code — don't use `include`.
 
 ### lockedStatusMap Pattern
 
-Client-side `Map<playerId, LockedStatLineStatus>` tracks lock state without requiring server round-trips per render. Updated optimistically on lock success, full-refetched after batch operations.
+Client-side `Map<id, LockedStatus>` tracks lock state without requiring server round-trips per render. Updated optimistically on lock success, full-refetched after batch operations.
 
-### Pre-season Weeks
+### Out-of-range Enum Values
 
-Negative weekNumbers (-11 to -1). FantasyStatLine `weekNumber` enum only supports '1'-'10', so no fantasy stat lines for pre-season weeks.
+Some records fall outside the supported enum range (e.g., an index enum that only supports `'1'`–`'10'`). Decide explicitly whether out-of-range inputs produce no derived record or a separate handling path — don't let them silently drop.
 
-### Fantasy Constants Consolidation
+### Shared Constants Consolidation
 
-Point weights (`FANTASY_POINTS`) must be kept in sync between client (`src/utils/fantasy-constants.ts`) and server (`_constants/fantasyPoints.mts`). Never inline — always import from the canonical source.
+Shared weighting/config constants must be kept in sync between client (`src/utils/<name>-constants.ts`) and server (`_constants/<name>.mts`). Never inline — always import from the canonical source.
 
 ### Dashboard-Style Drawer with Toggle
 
@@ -825,7 +825,7 @@ The template includes these critical dependencies that are often forgotten:
 
 New webApps start with an **empty schema placeholder** on Screen2. This is intentional:
 
-1. **Domain-agnostic** - Default apps should NOT assume any specific backend schema (e.g., lacrosse, users, etc.)
+1. **Domain-agnostic** - Default apps should NOT assume any specific backend schema (e.g., a particular sport, a storefront, a user system, etc.)
 2. **Self-documenting** - Shows a "Getting Started" guide with steps to add GraphQL operations
 3. **Progressive refinement** - As the app adds queries/mutations, update Screen2 to show only what's ACTUALLY invoked
 
@@ -838,7 +838,7 @@ The Schema Visualizer should only display operations that are **actually invoked
 3. Update `APP_SCHEMA` in `Screen2Screen.tsx` to reflect only what this app uses
 4. Remove the "GettingStarted" placeholder
 
-**Important:** Do NOT populate Screen2 with schema data from other apps or the full server schema. Each webapp's Schema Visualizer should reflect only its own functional operations. A webapp for "Sesame Street Characters" should not display lacrosse-related types.
+**Important:** Do NOT populate Screen2 with schema data from other apps or the full server schema. Each webapp's Schema Visualizer should reflect only its own functional operations. A webapp for "Sesame Street Characters" should not display finance-related types.
 
 ### Screen Folder Structure
 

@@ -78,6 +78,12 @@ manifest to refresh.
 - **Detectors** (`root/engine/src/config/detectors.js`) are the recognition slice: how we
   *spot* a tech. The catalog is the knowledge slice: what we *know* about it. Keep the `id`s
   aligned across both.
+- **Elegant code** (`elegant-code.md`) is hand-authored, not a catalog stack and not a
+  generated view. `/otto-elegant` appends examples there. Do not regenerate that file
+  from `catalog.json`.
+- **Sloppy code** (`sloppy-code.md`) is hand-authored the same way. `/otto-sloppy`
+  appends examples there and folds each lesson into `root/rules/otto-no-sloppy-commit.mdc`.
+  Do not regenerate that file from `catalog.json`.
 
 ## Layout
 
@@ -90,5 +96,7 @@ root/knowledge/
 ├── generate.js           # renders the markdown views from catalog.json
 ├── INDEX.md              # generated — index grouped by role
 ├── stacks/               # generated — one page per cataloged tech
+├── elegant-code.md       # hand-authored — Elegant code examples (/otto-elegant)
+├── sloppy-code.md        # hand-authored — Sloppy code examples (/otto-sloppy)
 └── probe/                # external-build-env probe tooling (VM/remote/container)
 ```

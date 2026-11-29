@@ -109,6 +109,12 @@ export class FeatureIR {
     return this.schema;
   }
 
+  /** Merge design-link / extract fields. `tree` is the stack-neutral Design IR. */
+  setDesign(partial = {}) {
+    this.design = { ...this.design, ...partial };
+    return this.design;
+  }
+
   toJSON() {
     return {
       feature: this.feature,

@@ -1,0 +1,27 @@
+---
+description: Sloppy code stays out of commits, especially master, main, and staging
+alwaysApply: true
+---
+
+# No sloppy code on protected branches
+
+Sloppy code is the commit-bar counterpart of Elegant code. A true opposite of elegance is hard to define. Sloppy means this code must not be included in a commit, especially a commit to `master`, `main`, or `staging`, and most especially must not reach the remote of those branches.
+
+Do not introduce sloppy code. Do not stage or commit it. The bar is strictest for `master`, `main`, and `staging`. The strictest case is the remote of those branches: do not prepare a commit that would put sloppy code there, and do not present a push of those branches while that code is in the commits being published. Say what has to change first.
+
+An explicit request to commit or push does not make sloppy code acceptable on those branches. Other commits still need explicit approval (constraint #1). The agent still does not push (constraint #16). When a change touches existing sloppy code on the way to those branches, take that sloppy code out of the commit. Do not widen the task into an unrelated refactor unless the user asked.
+
+Sloppy code includes:
+
+- hardcoded credentials, keys, tokens, or other secrets in source
+- logging or printing sensitive keys, tokens, or data, including a log line that names the secret
+- an `if` nested three or more levels deep
+- other code smells recorded as sloppy in `root/knowledge/sloppy-code.md`
+
+A startup confirmation may say that configuration loaded. It must not log secret names, bucket names, or regions.
+
+When the user marks code as sloppy, record it with `/otto-sloppy`. That appends `root/knowledge/sloppy-code.md`, adds the lesson here, and updates the docs that define Sloppy code. Replace secret values with `<redacted>` before writing them down.
+
+## Lessons from examples
+
+- A startup confirmation may say that configuration loaded. It must not log secret names, bucket names, or regions (elegant-code E-002).

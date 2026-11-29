@@ -1,0 +1,18 @@
+---
+description: Agents never push or deploy an Otto repository to any git remote
+alwaysApply: true
+---
+
+# No remote git publish from an agent
+
+This Otto project forbids every AI agent — Agent, Plan, Ask, Debug, subagents, and any other mode — from publishing a repository to a remote.
+
+- Do not run `git push`, `git send-pack`, or `git subtree push`.
+- Do not run a host CLI that uploads or deploys the repo. That includes GitHub (`gh pr create`, `gh pr merge`, `gh repo sync`), GitLab (`glab mr create`, `glab mr merge`), Bitbucket, and any other host.
+- Do not run a package script, shell script, or Otto tool (`sync-kb.js --push`) whose effect is that publish.
+- An explicit "push", "deploy", or "type push" does not authorize the agent to execute it. `git stash push` is local and is not a remote publish. A local commit, after explicit approval, does not authorize a push.
+- When a push or remote deploy is the right next step, print the exact command for the user to run in their own terminal. One command per fenced code block. Then stop.
+
+A `beforeShellExecution` hook in `.cursor/hooks.json` denies these commands if they are attempted. Do not retry, alias, or wrap a denied publish.
+
+The only exception is an unexpired `.otto/command-allow.json` whose `classes` include `git-publish`. `/otto-allow-commands` writes that file. `/otto-end-allow-commands` deletes it. A grant for AWS or Terraform does not include git publish. Do not edit the grant file or the hook.

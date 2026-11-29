@@ -1,0 +1,24 @@
+{
+  "id": "sonnet-YYYYMMDD-NNN",
+  "timestamp": "2025-01-14T00:00:00Z",
+  "task_type": "category from task-categories.json",
+  "description": "Brief description of the task",
+  "original_prompt": "The actual prompt given to Claude",
+  "prompt_summary": "Condensed version for pattern matching",
+  "complexity_indicators": {
+    "files_involved": 0,
+    "architectural_decision": false,
+    "cross_module_impact": false,
+    "requires_context_understanding": false,
+    "clear_specification": true,
+    "pattern_following": true
+  },
+  "signals_detected": [
+    "List of keywords or patterns that indicated Sonnet"
+  ],
+  "outcome": {
+    "success": true,
+    "notes": "How well did Sonnet handle this task?"
+  },
+  "why_sonnet": "Explanation of why Sonnet was sufficient for this task"
+}

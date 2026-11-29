@@ -74,7 +74,7 @@
       "docs": {
         "critical": [
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
-          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
           "resources/docs/REMOTE_LOGS_STRATEGY_JH.md"
         ],
         "high": [
@@ -93,7 +93,7 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CONTEXT_INDEX.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -106,7 +106,7 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
           "resources/docs/README.md"
         ]
       }
@@ -122,7 +122,7 @@
       "docs": {
         "critical": ["resources/active-build-plans/README.md"],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
           "resources/docs/README.md"
         ]
       }
@@ -135,11 +135,11 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md",
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"
         ],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_STACK_EXAMPLE.md",
+          "patterns/otto-gmf/docs/GMF_STACK_EXAMPLE.md",
           "<server-root>/README.md",
           "<client-root>/README.md"
         ]
@@ -153,8 +153,8 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+          "patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md"
         ],
         "high": ["<server-root>/README.md", "<client-root>/README.md"]
       }
@@ -169,7 +169,7 @@
         "critical": [
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
           "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
-          "resources/gql-mcp-fullstack-code-designer/README.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ],
         "high": [
           "<server-root>/README.md",
@@ -191,7 +191,7 @@
         ],
         "high": [
           "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
-          "resources/gql-mcp-fullstack-code-designer/README.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -206,7 +206,7 @@
         "high": [
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
           "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
-          "resources/gql-mcp-fullstack-code-designer/README.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -246,7 +246,7 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
           "resources/docs/FIGMA_EXPORT_LEARNINGS.md"
         ],
         "high": [
@@ -267,7 +267,7 @@
         "high": [
           "resources/docs/CLIENT_STYLE_RULES_TABLE.md",
           "resources/docs/FIGMA_EXPORT_LEARNINGS.md",
-          "resources/gql-mcp-fullstack-code-designer/README.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -294,8 +294,8 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FRAMEWORK_SPECS.md"
+          "patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "patterns/otto-gmf/docs/GMF_FRAMEWORK_SPECS.md"
         ],
         "high": [
           "resources/docs/CENTRALIZED_TYPE_SYSTEM.md",
@@ -311,12 +311,12 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md"
+          "patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md"
         ],
         "high": [
           "resources/docs/CENTRALIZED_TYPE_SYSTEM.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md"
         ]
       }
     },
@@ -328,11 +328,11 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md"
+          "patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md"
         ],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+          "patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md"
         ]
       }
     },
@@ -345,8 +345,8 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md",
+          "patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md",
           "resources/docs/README.md"
         ]
       }
@@ -360,8 +360,8 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md",
+          "patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md",
           "resources/docs/README.md"
         ]
       }
@@ -375,8 +375,8 @@
       "docs": {
         "critical": [
           "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_WEBAPP_ARCHITECTURE.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md"
+          "patterns/otto-gmf/docs/GMF_WEBAPP_ARCHITECTURE.md",
+          "patterns/otto-gmf/docs/PREFLIGHT_CHECK_LEARNINGS.md"
         ],
         "high": ["resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"]
       }
@@ -390,11 +390,11 @@
       "docs": {
         "critical": [
           "resources/docs/REMOTE_LOGS_STRATEGY_JH.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md"
+          "patterns/otto-gmf/docs/PREFLIGHT_CHECK_LEARNINGS.md"
         ],
         "high": [
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
-          "resources/gql-mcp-fullstack-code-designer/README.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -438,7 +438,7 @@
           "UIDesign/docs/README.md"
         ],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/README.md",
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
           "<client-root>/README.md"
         ]
       }
@@ -453,8 +453,8 @@
         "critical": [
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md",
           "resources/docs/SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+          "patterns/otto-gmf/docs/PREFLIGHT_CHECK_LEARNINGS.md",
+          "patterns/otto-gmf/docs/DATABASE_ADAPTERS.md"
         ],
         "high": []
       }
@@ -467,8 +467,8 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+          "patterns/otto-gmf/docs/PREFLIGHT_CHECK_LEARNINGS.md",
+          "patterns/otto-gmf/docs/DATABASE_ADAPTERS.md"
         ],
         "high": ["resources/docs/CLIENT_DATA_CLEANERS_JH.md"]
       }
@@ -482,7 +482,7 @@
       "docs": {
         "critical": ["resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+          "patterns/otto-gmf/docs/DATABASE_ADAPTERS.md"
         ]
       }
     },
@@ -494,9 +494,9 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/README.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/PREFLIGHT_CHECK_LEARNINGS.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/DATABASE_ADAPTERS.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
+          "patterns/otto-gmf/docs/PREFLIGHT_CHECK_LEARNINGS.md",
+          "patterns/otto-gmf/docs/DATABASE_ADAPTERS.md"
         ],
         "high": ["resources/docs/REMOTE_LOGS_STRATEGY_JH.md"]
       }
@@ -509,12 +509,12 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/kb/README.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CONTEXT_INDEX.md"
+          "patterns/otto-gmf/docs/kb/README.md",
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md",
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/README.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -527,8 +527,8 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/README.md",
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FRAMEWORK_SPECS.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md",
+          "patterns/otto-gmf/docs/GMF_FRAMEWORK_SPECS.md"
         ]
       }
     },
@@ -553,7 +553,7 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CONTEXT_INDEX.md"
+          "patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"
         ]
       }
     },
@@ -565,10 +565,10 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md",
+          "patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md",
           "resources/docs/LAX_DB_RELATIONSHIP_DIAGRAM.md"
         ],
-        "high": ["resources/gql-mcp-fullstack-code-designer/README.md"]
+        "high": ["patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"]
       }
     },
     {
@@ -579,9 +579,9 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FULLSTACK_WORKFLOW.md"
+          "patterns/otto-gmf/docs/GMF_FULLSTACK_WORKFLOW.md"
         ],
-        "high": ["resources/gql-mcp-fullstack-code-designer/README.md"]
+        "high": ["patterns/otto-gmf/docs/GMF_CONTEXT_INDEX.md"]
       }
     },
     {
@@ -593,7 +593,7 @@
       "docs": {
         "critical": [],
         "high": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_CODING_VOCABULARY.md"
+          "patterns/otto-gmf/docs/GMF_CODING_VOCABULARY.md"
         ]
       }
     },
@@ -605,7 +605,7 @@
       "hasCommandFile": true,
       "docs": {
         "critical": [
-          "resources/gql-mcp-fullstack-code-designer/docs/GMF_FILE_REORGANIZATION.md"
+          "patterns/otto-gmf/docs/GMF_FILE_REORGANIZATION.md"
         ],
         "high": []
       }
@@ -625,5 +625,5 @@
     }
   ],
 
-  "_instructions": "To update commands:\n1. Edit this registry file\n2. Run: bash resources/gql-mcp-fullstack-code-designer/scripts/sync-commands.sh\n\nThe sync script will:\n- Update .cursor/commands/ with all command files\n- Regenerate .claude/skills/gmf/command-docs.md\n- Update GMF_COMMANDS.json for legacy compatibility"
+  "_instructions": "Historical GMF command index. Live commands are installed by tools/resolve-commands.js when activePattern is otto-gmf. otto install does not register gql-generator or gmf-hooks."
 }

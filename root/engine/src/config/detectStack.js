@@ -15,6 +15,9 @@
  * up. The descriptive result (tech + platform + evidence per role) is an architectural
  * understanding of the existing code, and is what feeds the knowledge repository.
  *
+ * The same pass attempts to define DevOps: the hosting and network
+ * infrastructure under `infra/` (and any path recorded on `infrastructure`).
+ *
  * CLI:
  *   node detectStack.js <repoRoot>                 # print JSON detection report
  *   node detectStack.js <repoRoot> --write         # also write otto.config.json (merge)
@@ -30,6 +33,7 @@ import {
   ROLE_PURPOSE_DEFAULTS,
 } from './detectors.js';
 import { assignStackAppRoles, buildNetworkArchitecture } from './stackArchitecture.js';
+import { detectDevOps } from './detectDevOps.js';
 
 /** Markers that identify an app root inside a role slot. */
 const APP_MARKERS = [
@@ -181,6 +185,8 @@ export function collectRoleAppDirs(role, roleAbs, repoRoot) {
 /**
  * Read cheap, structural signals from an app dir:
  *   - `deps`: union of dependencies/devDependencies/peerDependencies from package.json
+ *   - `packageReadable`: true only when package.json parsed. False when it is
+ *     missing or unreadable, so file markers can stand in for package evidence.
  *   - `appDir`: absolute app dir (so scoring can probe file paths without re-derive)
  *   - `pkgName` / `pkgDescription`: identity text used to infer purpose
  * File presence is checked lazily in scoreSignature for the exact paths a signature
@@ -190,11 +196,13 @@ export function readSignals(appDir) {
   const deps = new Set();
   let pkgName = null;
   let pkgDescription = null;
-  if (!appDir) return { deps, appDir, pkgName, pkgDescription };
+  let packageReadable = false;
+  if (!appDir) return { deps, appDir, pkgName, pkgDescription, packageReadable };
   const pkgPath = path.join(appDir, 'package.json');
   if (fs.existsSync(pkgPath)) {
     try {
       const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+      packageReadable = true;
       const merged = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}), ...(pkg.peerDependencies || {}) };
       for (const d of Object.keys(merged)) deps.add(d);
       if (pkg.name) pkgName = String(pkg.name);
@@ -207,7 +215,7 @@ export function readSignals(appDir) {
       // shared-folder probe manifest. See root/docs/OTTO_EXTERNAL_BUILD_ENVIRONMENTS.md.
     }
   }
-  return { deps, appDir, pkgName, pkgDescription };
+  return { deps, appDir, pkgName, pkgDescription, packageReadable };
 }
 
 /**
@@ -365,8 +373,8 @@ export function inferRelationships(apps) {
 
 /**
  * Score one signature against the collected signals.
- * @param {{deps:Set, appDir:string}} signals
- * @param {{files?:string[], deps?:string[], anyOf?:boolean, tech:string}} sig
+ * @param {{deps:Set, appDir:string, packageReadable?:boolean}} signals
+ * @param {{files?:string[], deps?:string[], depPrefixes?:string[], platformFiles?:string[], anyOf?:boolean, match?:string, tech:string}} sig
  * @returns {{score:number, matched:boolean, evidence:string[]}}
  */
 export function scoreSignature(signals, sig) {
@@ -379,23 +387,75 @@ export function scoreSignature(signals, sig) {
       evidence.push('file:' + f);
     }
   }
-  let depMatches = 0;
-  const deps = sig.deps || [];
-  for (const d of deps) {
+  let listedDepMatches = 0;
+  const seen = new Set();
+  for (const d of sig.deps || []) {
     if (signals.deps.has(d)) {
-      depMatches++;
+      listedDepMatches++;
+      seen.add(d);
       evidence.push('dep:' + d);
     }
   }
-  const anyOf = sig.anyOf !== false; // default true
-  if (anyOf) {
-    const total = fileMatches + depMatches;
-    return { score: fileMatches * 2 + depMatches, matched: total > 0, evidence };
+  let prefixMatches = 0;
+  for (const prefix of sig.depPrefixes || []) {
+    if (!prefix) continue;
+    for (const dep of signals.deps) {
+      if (seen.has(dep)) continue;
+      if (typeof dep === 'string' && dep.startsWith(prefix)) {
+        prefixMatches++;
+        seen.add(dep);
+        evidence.push('dep:' + dep);
+      }
+    }
   }
-  // anyOf === false: every listed file and dep must be present
-  const matched = fileMatches === files.length && depMatches === deps.length;
+  let platformFileMatches = 0;
+  for (const f of sig.platformFiles || []) {
+    if (files.includes(f)) continue;
+    if (fs.existsSync(path.join(signals.appDir, f))) {
+      platformFileMatches++;
+      evidence.push('file:' + f);
+    }
+  }
+  const depMatches = listedDepMatches + prefixMatches;
+  const mode = sig.match || (sig.anyOf === false ? 'all' : 'any');
+
+  if (mode === 'package-or-unreadable-file') {
+    const fileOk = signals.packageReadable !== true && (fileMatches + platformFileMatches) > 0;
+    const matched = depMatches > 0 || fileOk;
+    const ev = !matched
+      ? []
+      : (signals.packageReadable === true ? evidence.filter((e) => e.startsWith('dep:')) : evidence);
+    const score = depMatches + (fileOk ? (fileMatches + platformFileMatches) * 2 : 0);
+    return { score: matched ? score : 0, matched, evidence: ev };
+  }
+
+  if (mode === 'dep-and-file') {
+    const fileFallback = signals.packageReadable !== true && platformFileMatches > 0;
+    const platform = depMatches > 0 || fileFallback;
+    const matched = fileMatches > 0 && platform;
+    const ev = !matched
+      ? []
+      : (signals.packageReadable === true
+        ? evidence.filter((entry) => entry.startsWith('dep:') || files.some((file) => entry === `file:${file}`))
+        : evidence);
+    const score = fileMatches * 2 + depMatches + (fileFallback ? platformFileMatches : 0);
+    return { score: matched ? score : 0, matched, evidence: ev };
+  }
+
+  if (mode === 'any') {
+    const total = fileMatches + depMatches + platformFileMatches;
+    return { score: fileMatches * 2 + platformFileMatches * 2 + depMatches, matched: total > 0, evidence };
+  }
+
+  const prefixes = sig.depPrefixes || [];
+  const prefixOk = prefixes.every((prefix) => [...signals.deps].some((d) => typeof d === 'string' && d.startsWith(prefix)));
+  const platformFiles = (sig.platformFiles || []).filter((f) => !files.includes(f));
+  const matched = fileMatches === files.length
+    && listedDepMatches === (sig.deps || []).length
+    && prefixOk
+    && platformFileMatches === platformFiles.length;
   return {
-    score: matched ? fileMatches * 2 + depMatches : 0,
+    score: matched ? fileMatches * 2 + depMatches + platformFileMatches : 0,
     matched,
     evidence: matched ? evidence : [],
   };
@@ -430,13 +490,16 @@ function scoreAppAgainst(signals, sigs) {
 function refineAppDatabase(database, appTechs) {
   if (!database) return null;
   // Laravel Eloquent only counts when the app itself is Laravel — a generic
-  // database/migrations folder on another stack is not Eloquent.
-  if (database.tech === 'laravel-eloquent' && !(appTechs || []).includes('laravel')) {
-    const leftover = (database.techs || []).filter((t) => t !== 'laravel-eloquent');
-    if (!leftover.length) return null;
-    return { ...database, tech: leftover[0], techs: leftover };
-  }
-  return database;
+  // database/migrations folder on another stack (including Strapi) is not Eloquent.
+  if ((appTechs || []).includes('laravel')) return database;
+  const leftover = (database.techs || []).filter((tech) => tech !== 'laravel-eloquent');
+  if (leftover.length === (database.techs || []).length) return database;
+  if (!leftover.length) return null;
+  return {
+    ...database,
+    tech: database.tech === 'laravel-eloquent' ? leftover[0] : database.tech,
+    techs: leftover,
+  };
 }
 
 /**
@@ -548,6 +611,7 @@ export function detectProject(repoRoot, opts = {}) {
   assignStackAppRoles(allApps);
   inferRelationships(allApps);
   const networkArchitecture = buildNetworkArchitecture(allApps);
+  const devops = detectDevOps(repoRoot);
 
   return {
     repoRoot,
@@ -557,6 +621,7 @@ export function detectProject(repoRoot, opts = {}) {
     roles,
     apps: allApps,
     networkArchitecture,
+    devops,
   };
 }
 

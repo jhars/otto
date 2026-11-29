@@ -14,6 +14,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OTTO_HOME="$(cd "$SCRIPT_DIR/.." && pwd)"
 CLI="$OTTO_HOME/cli/otto.js"
+OTTOLINE_CLI="$OTTO_HOME/cli/ottoline-bin.js"
 
 FORCE_SYMLINK=false
 TARGET_DIR=""
@@ -26,7 +27,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-chmod +x "$CLI" 2>/dev/null || true
+chmod +x "$CLI" "$OTTOLINE_CLI" 2>/dev/null || true
 
 link_symlink() {
   local dir="$1"
@@ -43,9 +44,11 @@ link_symlink() {
   fi
   mkdir -p "$dir"
   ln -sf "$CLI" "$dir/otto"
-  chmod +x "$CLI"
+  ln -sf "$OTTOLINE_CLI" "$dir/ottoline"
+  chmod +x "$CLI" "$OTTOLINE_CLI"
   echo "  ✓ symlinked $dir/otto -> $CLI"
-  echo "✅ 'otto' is available (ensure $dir is on your PATH). Try: otto help"
+  echo "  ✓ symlinked $dir/ottoline -> $OTTOLINE_CLI"
+  echo "✅ 'otto' and 'ottoline' are available (ensure $dir is on your PATH). Try: otto help  /  ottoline"
 }
 
 if [ "$FORCE_SYMLINK" = true ] || [ -n "$TARGET_DIR" ]; then
@@ -59,9 +62,9 @@ echo "  otto home: $OTTO_HOME"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 if command -v npm >/dev/null 2>&1 && ( cd "$OTTO_HOME" && npm link >/dev/null 2>&1 ); then
-  echo "  ✓ npm link registered the 'otto' bin"
+  echo "  ✓ npm link registered the 'otto' and 'ottoline' bins"
   if command -v otto >/dev/null 2>&1; then
-    echo "✅ 'otto' is on your PATH. Try: otto help"
+    echo "✅ 'otto' is on your PATH. Try: otto help  (and 'ottoline' to launch the console)"
     exit 0
   fi
   echo "  ! npm link succeeded but 'otto' is not on PATH; falling back to a symlink"

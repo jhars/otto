@@ -1,0 +1,70 @@
+{
+  "projectName": "ottoline",
+  "roles": {
+    "client": "client",
+    "server": "server",
+    "webApps": "webApps"
+  },
+  "networkArchitecture": {
+    "summary": "No applications detected yet. Drop apps into server/, client/, and webApps/ and re-run detection.",
+    "exampleRequests": [],
+    "mermaid": "flowchart LR"
+  },
+  "devops": {
+    "defined": false,
+    "provider": null,
+    "blueprint": null,
+    "summary": "Hosting and network infrastructure are not defined in this project.",
+    "confidence": 0,
+    "evidence": [],
+    "components": [],
+    "dirs": [],
+    "note": "No infra folder or declared infrastructure path contained a recognizable hosting definition."
+  },
+  "detected": {
+    "at": "2026-10-09T20:14:54.204Z",
+    "roles": {
+      "client": {
+        "tech": null,
+        "techs": [],
+        "confidence": 0,
+        "evidence": [],
+        "apps": [],
+        "note": "slot not present"
+      },
+      "server": {
+        "tech": null,
+        "techs": [],
+        "confidence": 0,
+        "evidence": [],
+        "apps": [],
+        "note": "slot not present"
+      },
+      "webApps": {
+        "tech": null,
+        "techs": [],
+        "confidence": 0,
+        "evidence": [],
+        "apps": [],
+        "note": "slot not present"
+      }
+    },
+    "networkArchitecture": {
+      "summary": "No applications detected yet. Drop apps into server/, client/, and webApps/ and re-run detection.",
+      "exampleRequests": [],
+      "mermaid": "flowchart LR"
+    },
+    "devops": {
+      "defined": false,
+      "provider": null,
+      "blueprint": null,
+      "summary": "Hosting and network infrastructure are not defined in this project.",
+      "confidence": 0,
+      "evidence": [],
+      "components": [],
+      "dirs": [],
+      "note": "No infra folder or declared infrastructure path contained a recognizable hosting definition."
+    }
+  },
+  "_detector": "otto-auto-detect"
+}

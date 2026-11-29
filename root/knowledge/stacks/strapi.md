@@ -6,7 +6,7 @@
 - **Role:** server
 - **Category:** backend-cms
 - **Versions seen:** 5.16.0
-- **Recognition markers:** `config/database.js`, `config/database.ts`, `src/api`, `@strapi/strapi (dependency)`
+- **Recognition markers:** `@strapi/* package`, `@strapi/strapi (dependency)`, `.strapi-updater.json`, `src/admin/app.example.js`, `src/admin/app.example.tsx`, `src/admin/vite.config.example.js`
 
 Open-source Node.js headless CMS that generates a REST and GraphQL API plus an admin panel from content-type models. Uses its own Knex-based data layer (not Sequelize).
 
@@ -26,8 +26,11 @@ Open-source Node.js headless CMS that generates a REST and GraphQL API plus an a
 
 - Database is pluggable: SQLite (better-sqlite3) for dev, MySQL (mysql2) for prod.
 - Ships a React-based admin panel, which is why react/react-dom appear in server dependencies.
+- The Strapi platform is explicit: a readable package.json with any @strapi/* dependency. config/database.js or src/api alone is not Strapi. Strapi-only files count only when package.json cannot be read.
+- Strapi calls a table a collection (collection type). /otto-strapi-collection is that reference. It is generated into server/otto.local.server/commands/ when a server app depends on @strapi/*.
+- Strapi calls one record in a collection an entry. /otto-strapi-entry is that reference, installed the same way.
 
 ---
 
-_first cataloged 2026-08-24 · last updated 2026-08-24_
+_first cataloged 2026-08-24 · last updated 2026-11-22_
 

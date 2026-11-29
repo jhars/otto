@@ -1,0 +1,67 @@
+{
+  "name": "graphql-resolver-link",
+  "displayName": "GraphQL Resolver Link",
+  "description": "Navigate from GraphQL schema definitions to resolver implementations",
+  "version": "0.0.1",
+  "publisher": "YOUR-PUBLISHER-ID",
+  "author": {
+    "name": "Your Name"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "graphql",
+    "apollo",
+    "resolver",
+    "schema",
+    "navigation",
+    "typescript",
+    "javascript"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./out/extension.js",
+  "__icon_comment": "Uncomment the next line after creating icon.png (256x256 PNG)",
+  "galleryBanner": {
+    "color": "#E535AB",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR-USERNAME/graphql-resolver-link.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YOUR-USERNAME/graphql-resolver-link/issues"
+  },
+  "homepage": "https://github.com/YOUR-USERNAME/graphql-resolver-link#readme",
+  "contributes": {
+    "commands": [
+      {
+        "command": "graphql-resolver-link.navigateToResolver",
+        "title": "Go to Resolver"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^3.7.1",
+    "typescript": "^5.0.0"
+  }
+}

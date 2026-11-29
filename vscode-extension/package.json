@@ -1,0 +1,56 @@
+{
+  "name": "otto-framework-vscode",
+  "displayName": "Otto Framework Integration",
+  "description": "VS Code extension for Otto Framework with MCP integration",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.ts",
+  "contributes": {
+    "commands": [
+      {
+        "command": "otto-framework.executeContextCommand",
+        "title": "Otto: Execute Context Command"
+      },
+      {
+        "command": "otto-framework.contextSlashCommand",
+        "title": "Otto: Context Slash Command"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "otto-framework.executeContextCommand",
+          "when": "editorTextFocus"
+        }
+      ]
+    },
+    "configuration": {
+      "type": "object",
+      "title": "Otto Framework Configuration",
+      "properties": {
+        "otto.mcp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Model Context Protocol integration"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "16.x",
+    "typescript": "^4.5.2"
+  }
+}

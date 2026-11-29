@@ -5,3 +5,5 @@ node_modules/
 .otto/sessions/
 .otto/snapshots/
 .otto/errors/
+.otto/figma.token
+.otto/meetings/

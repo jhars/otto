@@ -8,13 +8,16 @@ It dispatches to setup, dashboard, detection, and install subcommands.
 From this repo (`otto/`):
 
 ```bash
-npm link                       # registers the `otto` bin globally
+npm link                       # registers the `otto` and `ottoline` bins globally
 # or, if npm link isn't usable:
 bash tools/install-otto-cli.sh # tries npm link, falls back to a PATH symlink
 bash tools/install-otto-cli.sh --symlink --dir ~/.local/bin  # force a target dir
 ```
 
-Verify: `otto help`.
+Verify: `otto help` (and `ottoline` to launch the console directly).
+
+Two bins are registered: `otto` (the dispatcher) and `ottoline` (a direct
+shortcut for `otto ottoline`, so you can launch the console with a single word).
 
 ## Subcommands
 
@@ -23,9 +26,12 @@ Verify: `otto help`.
 | `otto init [dir] [--yes]` | Interactive project setup (see below). Terminal command. |
 | `otto link <role> <path>` | Symlink a pre-existing folder into a role slot without moving code (see below). |
 | `otto dashboard [dir] [--port N]` | Launch the localhost system dashboard (`OTTO_DASHBOARD.md`). |
-| `otto detect [dir] [--write]` | Signature-based stack auto-detection (`OTTO_STACK_DETECTION.md`). |
+| `otto open [dir] [--reuse]` | Open this otto project in a Cursor IDE window (see below). Terminal command. |
+| `otto ottoline [dir]` | Launch the OttoLine unified agent console (AI + editor + shell). Also available as the standalone `ottoline` command (see below). |
+| `otto detect [dir] [--write]` | Signature-based stack auto-detection, including an attempt to define DevOps / hosting (`OTTO_STACK_DETECTION.md`). |
 | `otto install [dir] [pattern]` | Resolve + install otto commands + MCP wiring into a repo. |
 | `otto create <dir> [--yes]` | Alias of `otto init`. |
+| `otto meeting start` | Record this project's desktop, system audio, and microphone. Stops itself after 10 minutes idle once the meeting leaves the screen. Also `stop`, `status`, and `ingest <video>` (`OTTO_MEETINGS.md`). |
 | `otto help` | Usage. |
 
 ## `otto init` — project setup
@@ -53,16 +59,23 @@ pattern and emits `SETUP_PLAN.md` as a hand-off the Cursor agent continues from.
 6. Database (type + name) — attached to the **primary app folder** (server, else
    webApp, else client). Every server, webApp, and client folder may also have
    its own database; detection records those on the app.
+7. **Hosting and network infrastructure**
+   - Pre-existing infrastructure — record a path (a folder of IaC, including one
+     outside this project) and a short description. Nothing is copied.
+   - Set up Otto's standardized AWS server and network — copy the Option B
+     blueprint into `infra/` (VPC, no load balancer, Caddy, Graviton EC2,
+     managed RDS). This does not deploy to AWS.
+   - Decide later (the `--yes` default).
 
 Local dashboard endpoints are **not** prompted; init writes fixed defaults into `apps.*.status`
 (server `:4000` + `/health`, Expo `:8081`, Vite `:5173` / Angular `:4200`, Postgres `:5432`).
 Edit `otto.config.json` to change them.
 
 ### Actions
-1. Writes `otto.config.json` (roles, `git.mode`, `apps` + default status endpoints, `activePattern` / `stackCode` when chosen).
+1. Writes `otto.config.json` (roles, `git.mode`, `apps` + default status endpoints, `activePattern` / `stackCode` when chosen, `infrastructure`, and `devops` when hosting can be defined). When the hosting choice is the standardized AWS blueprint, copies it into `infra/` before that write.
 2. Runs `tools/otto-install.sh` when a CODE is chosen → resolves commands + ensures the `otto-engine` MCP server. For none / auto-detect: wires MCP only; install commands later.
-3. Writes a `/<folder-name>` application pointer command for each app in `server/`, `client/`, and `webApps/`.
-4. Writes `.cursor/hooks.json` with pattern `^/otto-.*` → the otto context injector.
+3. Writes a `/<folder-name>` application pointer command for each app in `server/`, `client/`, and `webApps/`, and refreshes `/otto-usertype-<CallName> (<Kind>)` user-type commands from `otto.local/information/user-types/`.
+4. Writes the agent action guards: `.cursor/rules/otto-no-remote-git-push.mdc`, `.cursor/rules/otto-no-aws-service-update.mdc`, `.cursor/rules/otto-no-terraform-aws-update.mdc`, and `.cursor/hooks.json` (`beforeShellExecution` → `root/hooks/block-remote-git-publish.js`). The hook denies those commands unless `.otto/command-allow.json` is an unexpired grant from `/otto-allow-commands` whose classes cover every blocked action in the command. `/otto-end-allow-commands` deletes that file. An older `command-submit` hooks file is moved to `.cursor/otto-context-hooks.json`. Slash-command context comes from the resolved command files.
 5. Links any pre-existing folders in place (symlink) and scaffolds the remaining role folders from `patterns/<pattern>/templates` (or empty stubs / empty slots).
 6. Applies the chosen git mode.
 7. Emits `SETUP_PLAN.md` (agent hand-off summarizing stack + next steps).
@@ -82,7 +95,10 @@ otto init . --code GMF --type fullstack --git-mode linked \
 
 Flags: `--name --description --pattern|--code|--stack --stack-mode --type --server
 --client --webapp --link-server --link-client --link-webapp --database --db-name
---git-mode --skip-install --no-git --yes`.
+--git-mode --infra --infra-path --infra-note --skip-install --no-git --yes`.
+
+`--infra` values: `existing` | `standard-aws` (alias `aws`) | `later` (alias `skip`).
+`--infra-path` implies `existing`. `--yes` without `--infra` chooses `later`.
 
 `--stack-mode` values: `existing` | `create` | `none` | `autodetect`.
 `--git-mode` values: `universal` | `per-app` | `linked`.
@@ -115,11 +131,61 @@ Roles: `server` | `client` | `webApps` (aliases: `webapp`, `web`). It:
 2. Records the slot in `otto.config.json` under `roles.<role>` and as an `apps.<role>`
    entry with `link: { target, external: true }`.
 3. Adds the linked dir to the root `.gitignore` so a universal root repo doesn't swallow it.
-4. Refreshes application pointer commands so `/<folder-name>` targets the linked app.
+4. Refreshes application pointer commands so `/<folder-name>` targets the linked app, and refreshes `/otto-usertype-<CallName> (<Kind>)` user-type commands.
 
 Because a linked folder is a self-owned repo, otto never runs `git init` inside it and
 never writes a `.gitignore` into it (see `OTTO_GIT_MODES.md`). Run `otto detect . --write`
 afterward to (re)detect the stack across the now-populated role slots.
+
+## `otto open` — open the project in a Cursor IDE window
+
+A terminal command (not an AI chat command) that opens the current otto project in
+Cursor. It resolves the project root by walking up for `otto.config.json` (falling
+back to the given/current directory), then opens it:
+
+```bash
+otto open                 # open the current otto project in a new Cursor window
+otto open /path/to/repo   # open a specific project
+otto open --reuse         # reuse the current window instead of a new one
+```
+
+It prefers the `cursor` shell command (`cursor <repoRoot>`, with `--reuse-window`
+when `--reuse`/`-r` is given) and falls back to the OS app launcher when the CLI
+isn't installed (`open -a Cursor` on macOS, `start cursor` on Windows, `xdg-open`
+on Linux). To install the `cursor` command: Cursor → Command Palette →
+**"Install 'cursor' command"**.
+
+## `otto ottoline` / `ottoline` — launch the OttoLine console
+
+OttoLine is the terminal-first unified agent console (AI agents + text editor +
+shell) for an otto project (`tools/ottoline/`). Launch it two ways:
+
+```bash
+otto ottoline            # launch against the current project
+otto ottoline /path/repo # launch against a specific project
+
+ottoline                 # same thing — a direct one-word shortcut
+ottoline /path/to/repo
+ottoline --version
+```
+
+`ottoline` is a dedicated bin (registered by `npm link` /
+`tools/install-otto-cli.sh` alongside `otto`) that delegates to `otto ottoline`;
+every argument passes straight through. On first run it builds the ottoline
+bundle automatically. See `tools/ottoline/README.md` for keys, commands, and the
+double-clickable `launcher/ottoline.command` for Finder.
+
+On startup the terminal prints a getting-started guide (`:guide` reprints it;
+long form in `tools/ottoline/GETTING_STARTED.md`). `:connect` opens the session
+project in Cursor (the same open as `otto open`). When that screen says
+**properly connected**, `npm run app:dev` from `tools/ottoline` opens the
+standalone desktop window. Its title is `OttoLine — <project>` when the Cursor
+project connection is in place, and `OttoLine — not connected` when the window
+is up but that connection is not. Set `OTTOLINE_PROJECT` to the directory you
+connected. Inside the window, `:connect` lists every local Otto project (folders
+with `otto.config.json`; extra search roots via `OTTOLINE_PROJECT_ROOTS`) and
+switches the window to the one you choose. A saved session in that connected state is a **tube** (`/otto-tube`):
+the channel used to communicate with that Cursor codebase.
 
 ## How the CLI relates to the engine
 

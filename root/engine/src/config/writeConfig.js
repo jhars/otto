@@ -21,6 +21,7 @@ function serializeDetectedApp(app, repoRoot) {
   return {
     name: app.name,
     dir: toRel(repoRoot, app.dir),
+    ...(app.role ? { role: app.role } : {}),
     techs: app.techs || [],
     tech: app.techs?.[0] || null,
     ...(app.platform ? { platform: app.platform } : {}),
@@ -105,12 +106,14 @@ export function composeConfig(detection, repoRoot, opts = {}) {
   const networkArchitecture = detection.networkArchitecture
     || buildNetworkArchitecture(Object.values(detection.roles || {}).flatMap((r) => r.apps || []));
   detected.networkArchitecture = networkArchitecture;
+  if (detection.devops) detected.devops = detection.devops;
 
   return {
     projectName: opts.projectName || path.basename(repoRoot),
     roles,
     ...(Object.keys(seededApps).length ? { apps: seededApps } : {}),
     networkArchitecture,
+    ...(detection.devops ? { devops: detection.devops } : {}),
     detected,
     _detector: 'otto-auto-detect',
   };
@@ -200,6 +203,8 @@ const PROTECTED = new Set([
   'gmf',
   'git',
   'apps',
+  // Init-time hosting choice. Detection refreshes `devops`, not this.
+  'infrastructure',
 ]);
 
 /**
@@ -234,14 +239,16 @@ export function writeConfigFile(repoRoot, cfg, opts = {}) {
         } else if (k === 'apps' && typeof after.apps === 'object' && typeof v === 'object') {
           after.apps = mergeApps(after.apps, v);
         }
-      } else if (k === 'detected' || k === '_detector' || k === 'networkArchitecture') {
+      } else if (k === 'detected' || k === '_detector' || k === 'networkArchitecture' || k === 'devops') {
         after[k] = k === 'detected' ? overlayNarrativeOntoDetected(v, after.apps) : v;
       } else if (after[k] === undefined) {
         after[k] = v;
       }
     }
     if (after.detected?.roles) {
-      const flat = Object.values(after.detected.roles).flatMap((r) => r.apps || []);
+      const flat = Object.entries(after.detected.roles).flatMap(([role, info]) =>
+        (info.apps || []).map((app) => ({ ...app, role: app.role || role })),
+      );
       if (flat.length) {
         const net = buildNetworkArchitecture(flat);
         after.detected.networkArchitecture = net;

@@ -11,6 +11,8 @@
  * a stack-neutral GenerateResult (a dry-run file plan the engine/agent then writes).
  */
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { spawnSync } from 'child_process';
 import { pascalCase } from 'change-case';
 
 import { generateMigration } from './vendor/generators/migration.js';
@@ -23,6 +25,7 @@ import { generateServerIndex } from './vendor/generators/serverIndex.js';
 import { generateClientQueries } from './vendor/generators/clientQueries.js';
 import { generateClientMutations } from './vendor/generators/clientMutations.js';
 import { isPrimaryKey, isForeignKey } from './vendor/utils/typeMapper.js';
+import { gmfDesign, gmfCodeToDesign } from './design.js';
 
 /** IR abstract type token -> GMF friendly type string (understood by typeMapper). */
 const IR_TO_GMF_TYPE = {
@@ -257,18 +260,36 @@ export const adapter = {
     };
   },
 
+  design(ctx, options) {
+    return gmfDesign(ctx, options);
+  },
+
+  codeToDesign(ctx, options) {
+    return gmfCodeToDesign(ctx, options);
+  },
+
   preflight(ctx, scope = 'all') {
-    const checks = [];
-    if (scope === 'all' || scope === 'db') {
-      checks.push({ name: 'database', detail: 'Postgres reachable via pg_isready; start Postgres.app if stopped.' });
-    }
-    if (scope === 'all' || scope === 'server') {
-      checks.push({ name: 'server-port', detail: 'Free the Apollo server port; kill stale node server processes.' });
-    }
-    if (scope === 'all' || scope === 'client') {
-      checks.push({ name: 'client', detail: 'Clear stale Metro/Expo processes; verify simulator/emulator.' });
-    }
-    return { checks, notes: ['See pattern docs: PREFLIGHT_CHECK_LEARNINGS.md and DATABASE_ADAPTERS.md.'] };
+    const scripts = {
+      all: 'preflight-check.sh',
+      server: 'preflight-check-server.sh',
+      client: 'preflight-check-client.sh',
+      db: 'preflight-db.sh',
+    };
+    const scriptName = scripts[scope] || scripts.all;
+    const script = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', scriptName);
+    const repoRoot = ctx?.config?.repoRoot || process.env.PROJECT_ROOT || process.cwd();
+    const result = spawnSync('bash', [script], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      env: { ...process.env, PROJECT_ROOT: repoRoot },
+    });
+    return {
+      scope,
+      script: scriptName,
+      exitCode: result.status,
+      output: `${result.stdout || ''}${result.stderr || ''}`.trim(),
+      notes: ['Pattern script under patterns/otto-gmf/scripts. See PREFLIGHT_CHECK_LEARNINGS.md and DATABASE_ADAPTERS.md.'],
+    };
   },
 };
 

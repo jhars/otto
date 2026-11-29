@@ -41,6 +41,8 @@ Per-role signature shape:
 
 - `anyOf: true` (default) — any listed file or dep match scores; more hits = higher score (deps weigh less than files).
 - `anyOf: false` — every listed file and dep must be present.
+- `match: "package-or-unreadable-file"` — a readable `package.json` must contain a listed dependency (or `depPrefixes` hit). Strapi-only files count only when `package.json` cannot be parsed.
+- `match: "dep-and-file"` — at least one listed file, and the same package rule as above.
 - **Prefer `files`** — `fs.existsSync` works even when a `package.json` can't be read
   (permission-restricted or VM-shared app folders); `deps` require reading it.
 - `platform` (client only) classifies a **non-web-browser** app as `desktop` or `mobile`.
@@ -96,11 +98,26 @@ id or alias; resolution is by id/alias, so renaming a code breaks nothing.
 | Surface | Behavior |
 | --- | --- |
 | `otto_detect_stack` | Dry-run report (no write) |
-| `otto_write_config` `{ force? }` | Detect + write/merge; returns diff; refreshes `/<folder-name>` application pointer commands for every app in server/client/webApps |
-| `otto_describe_stack` | Reports the full inventory (`applications[]`: every app, purpose, relationships, app-local DB) plus `detected` per role and (for greenfield) the chosen preset's constraints |
+| `otto_write_config` `{ force? }` | Detect + write/merge; returns diff; refreshes `/<folder-name>` application pointer commands for every app in server/client/webApps, and `/otto-usertype-<CallName> (<Kind>)` user-type commands |
+| `otto_describe_stack` | Reports the full inventory (`applications[]`: every app, purpose, relationships, app-local DB), `userTypes[]`, plus `detected` per role and (for greenfield) the chosen preset's constraints |
 | `otto-detect` command | Agent marquee driving the tools above |
 | `node root/engine/src/config/detectStack.js <repo> [--write] [--force]` | CLI |
 | `tools/otto-install.sh` | Installs a chosen preset's commands + MCP wiring |
+
+## Strapi platform
+
+The Strapi platform is a **server-slot** technology. Detection is explicit:
+
+- **Package (the signal).** A readable `package.json` whose `dependencies`, `devDependencies`, or `peerDependencies` include `@strapi/strapi` or any other `@strapi/*` package. That is the Strapi platform. Once `package.json` can be read, generic files do not count.
+- **File fallback.** When `package.json` is present but cannot be parsed, only Strapi-only files count: `.strapi-updater.json`, `src/admin/app.example.js` (and the `.jsx` / `.ts` / `.tsx` variants), and `src/admin/vite.config.example.js` (and `.ts`). `config/database.js` and `src/api` are not enough. A folder with no `package.json` is not a detected app.
+- **Database.** `strapi-db` is recorded only when that same platform signal is present and the app has `config/database.js` or `config/database.ts`.
+
+A Strapi app belongs in `server/`. When the package signal is found there, init, detect/write, and command resolve write two reference commands into `server/otto.local.server/commands/` and install them as slash commands:
+
+- `/otto-strapi-collection` — Strapi's name for a table (a collection type)
+- `/otto-strapi-entry` — Strapi's name for one record in a collection (an entry)
+
+They are not installed for `client/` or `webApps/`, and not into a project whose server apps do not depend on `@strapi/*`. The source of truth is `root/commands/otto-strapi-collection.md` and `root/commands/otto-strapi-entry.md`. The project copies are generated. `otto_describe_stack` reports them on `stackReferences`.
 
 ## Adding a new tech to detection
 
@@ -162,6 +179,30 @@ Detection also writes `networkArchitecture` (copied onto `detected.networkArchit
 - `mermaid` — a flowchart of the interfaces (app → request → app, plus app-local DBs)
 
 `otto_describe_stack` returns this block so agents can orient before generating code.
+
+## DevOps (hosting and network infrastructure)
+
+The same `otto detect` pass attempts to **define DevOps**: where the apps are
+hosted, not how they call each other.
+
+It scans `infra/`, a few repo-root IaC markers (`cdk.json`, Terraform, Pulumi,
+CloudFormation), and any path on `infrastructure` in `otto.config.json`
+(including a folder outside the project). The result is `devops` on the
+detection report, copied to `otto.config.json` `devops` and `detected.devops`
+on `--write`.
+
+| Field | Meaning |
+| --- | --- |
+| `defined` | `true` when a hosting shape was recognized |
+| `provider` | `aws` when the files are AWS. Other clouds are named in `otherProviders` and are not adopted (AWS is the only devops target at root). |
+| `blueprint` | `option-b` when the files match Otto's standardized AWS topology (VPC, no load balancer, Caddy, EC2, managed RDS) |
+| `summary` | Prose definition |
+| `components[]` | Layers found: network, compute, database, ingress, DNS, secrets, CI/CD, storage, auth, IaC |
+| `evidence` / `dirs` | Files and folders that supported the definition |
+
+`infrastructure` (the init choice: `existing`, `standard-aws`, or `later`) is
+not overwritten by detect. `/otto-infrastructure` is the command that works
+from a prompt against this definition.
 
 ## Out of scope (for now)
 

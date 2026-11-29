@@ -1,0 +1,17 @@
+---
+description: Agents never apply or destroy AWS infrastructure with Terraform
+alwaysApply: true
+---
+
+# No Terraform update of AWS from an agent
+
+This Otto project forbids every AI agent — Agent, Plan, Ask, Debug, subagents, and any other mode — from using Terraform to change an AWS service.
+
+- Do not run `terraform apply` or `terraform destroy`. The same ban covers OpenTofu (`tofu apply` / `tofu destroy`) and Terragrunt (`terragrunt apply` / `terragrunt destroy`, including `run-all`).
+- `terraform plan`, `validate`, `fmt`, `show`, `output`, and `init` stay allowed. A plan does not authorize an apply.
+- An explicit "apply", "deploy", or "run Terraform" does not authorize the agent to execute the change.
+- When an apply or destroy is the right next step, print the exact command for the user to run in their own terminal. One command per fenced code block. Then stop.
+
+A `beforeShellExecution` hook in `.cursor/hooks.json` denies these commands if they are attempted. Do not retry, alias, or wrap a denied apply or destroy.
+
+The only exception is an unexpired `.otto/command-allow.json` whose `classes` include `terraform`. `/otto-allow-commands` writes that file. `/otto-end-allow-commands` deletes it. A grant for the AWS CLI does not include Terraform. Do not edit the grant file or the hook.

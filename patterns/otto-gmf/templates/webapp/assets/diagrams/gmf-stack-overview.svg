@@ -39,7 +39,7 @@
   <line x1="150" y1="150" x2="150" y2="180" stroke="#4B5563" stroke-width="2"/>
   <g transform="translate(150, 210)">
     <rect x="-70" y="-25" width="140" height="50" rx="8" fill="#1e293b" stroke="#38BDF8" stroke-width="2"/>
-    <text x="0" y="-5" text-anchor="middle" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="600">/client/laxFan</text>
+    <text x="0" y="-5" text-anchor="middle" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="600">/client</text>
     <text x="0" y="12" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="10">React Native + Expo</text>
   </g>
 
@@ -47,7 +47,7 @@
   <line x1="400" y1="150" x2="400" y2="180" stroke="#4B5563" stroke-width="2"/>
   <g transform="translate(400, 210)">
     <rect x="-70" y="-25" width="140" height="50" rx="8" fill="#1e293b" stroke="#A78BFA" stroke-width="2"/>
-    <text x="0" y="-5" text-anchor="middle" fill="#A78BFA" font-family="system-ui, sans-serif" font-size="13" font-weight="600">/server/laxAPI</text>
+    <text x="0" y="-5" text-anchor="middle" fill="#A78BFA" font-family="system-ui, sans-serif" font-size="13" font-weight="600">/server</text>
     <text x="0" y="12" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="10">GraphQL + Node.js</text>
   </g>
 

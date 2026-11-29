@@ -21,6 +21,9 @@ This command is the **project-local** counterpart to `/otto-KB`:
 - `/otto-local-kb` writes **only** into this repo's local KB and **must never** promote
   that content upstream to the otto root. Application-specific context is intentionally
   local; it stays with the app.
+- Project-level and app-type information, commands, docs, and knowledge base that are
+  not engine/MCP state belong in `<repo>/otto.local/` or `<role>/otto.local.<app-type>/`
+  via `/otto.local`, not in `.otto/knowledge/`.
 
 > Note on `/otto-tooling`: the *command definition* for `/otto-local-kb` lives in the
 > otto root (registry + this override). But when a developer *runs* `/otto-local-kb`, its

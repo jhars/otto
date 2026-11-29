@@ -483,6 +483,7 @@
     document.querySelectorAll('main.view').forEach(function (v) {
       v.hidden = v.getAttribute('data-view') !== name;
     });
+    if (name === 'figma') fetchDesign();
   }
 
   function fetchSystem() {
@@ -548,6 +549,102 @@
       // else keep the placeholder skeleton
     }).catch(function () {});
   }
+
+  function renderDesign(data) {
+    var status = document.getElementById('figma-status');
+    var token = data.tokenPresent ? (data.tokenMask || 'saved') : 'missing';
+    var cloud = data.cloud && data.cloud.url ? data.cloud.url : 'no file URL';
+    var test = data.lastTest
+      ? ('token ' + data.lastTest.token + (data.lastTest.file ? ', file ' + data.lastTest.file : '') + (data.lastTest.message ? ' — ' + data.lastTest.message : ''))
+      : 'not tested';
+    var extracted = data.extractedAt ? data.extractedAt : 'none';
+    status.textContent = 'Token: ' + token + ' · Cloud: ' + cloud + ' · Last test: ' + test + ' · Last extract: ' + extracted;
+    var urlInput = document.getElementById('figma-url');
+    if (data.cloud && data.cloud.url && document.activeElement !== urlInput) urlInput.value = data.cloud.url;
+    var nameInput = document.getElementById('figma-local-name');
+    var pathInput = document.getElementById('figma-local-path');
+    if (data.local && document.activeElement !== nameInput) nameInput.value = data.local.name || '';
+    if (data.local && document.activeElement !== pathInput) pathInput.value = data.local.path || '';
+    if (data.note) document.getElementById('figma-note').textContent = data.note;
+
+    var files = document.getElementById('figma-files');
+    files.innerHTML = '';
+    files.appendChild(el('div', null, 'Plugin: ' + (data.pluginInstalled ? 'installed at ' + data.pluginPath : 'not installed (otto install copies it)')));
+    if (data.local && data.local.path) {
+      files.appendChild(el('div', null, 'Local path ' + (data.local.exists ? 'exists' : 'not found') + ': ' + data.local.path));
+    }
+    function list(title, rows) {
+      files.appendChild(el('div', null, title));
+      if (!rows || !rows.length) {
+        files.appendChild(el('div', null, '  (none)'));
+        return;
+      }
+      var ul = el('ul', 'file-list');
+      rows.forEach(function (row) { ul.appendChild(el('li', null, row.path)); });
+      files.appendChild(ul);
+    }
+    list('imports-from-figma', data.imports);
+    list('exports-to-figma', data.exports);
+
+    var support = document.getElementById('figma-support');
+    support.innerHTML = '';
+    (data.support || []).forEach(function (row) {
+      var line = el('div', 'support-row');
+      line.textContent = row.role + ': ' + row.tier + (row.id ? ' (' + row.id + ')' : '')
+        + ' · design→code ' + row.designToCode
+        + ' · code→design ' + row.codeToDesign
+        + (row.note ? ' · ' + row.note : '');
+      support.appendChild(line);
+    });
+  }
+
+  function fetchDesign() {
+    return fetch('/api/design').then(function (r) { return r.json(); }).then(renderDesign).catch(function (err) {
+      var status = document.getElementById('figma-status');
+      if (status) status.textContent = 'Could not load design link: ' + err.message;
+    });
+  }
+
+  function postDesign(path, body) {
+    return fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.error) throw new Error(data.error);
+      if (data.status) renderDesign(data.status);
+      var token = document.getElementById('figma-token');
+      if (token) token.value = '';
+      return data;
+    });
+  }
+
+  document.getElementById('figma-cloud').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    postDesign('/api/design/cloud', {
+      token: document.getElementById('figma-token').value,
+      url: document.getElementById('figma-url').value,
+    }).catch(function (err) {
+      document.getElementById('figma-status').textContent = err.message;
+    });
+  });
+  document.getElementById('figma-test').addEventListener('click', function () {
+    postDesign('/api/design/test', {
+      token: document.getElementById('figma-token').value,
+      url: document.getElementById('figma-url').value,
+    }).catch(function (err) {
+      document.getElementById('figma-status').textContent = err.message;
+    });
+  });
+  document.getElementById('figma-local').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    postDesign('/api/design/local', {
+      name: document.getElementById('figma-local-name').value,
+      path: document.getElementById('figma-local-path').value,
+    }).catch(function (err) {
+      document.getElementById('figma-status').textContent = err.message;
+    });
+  });
 
   document.querySelectorAll('.tab').forEach(function (t) {
     t.addEventListener('click', function () { setTab(t.getAttribute('data-tab')); });

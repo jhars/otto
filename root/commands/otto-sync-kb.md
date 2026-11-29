@@ -10,7 +10,8 @@ description: Promote locally-learned stacks/practices into the canonical knowled
 Otto learns while it works. New tech stacks and per-framework **practices**
 (`irTypeMap`, `layout`, `conventions`, `directives`, `mcpPrinciples`) are recorded
 **locally** in `root/knowledge/catalog.local.json` first. This command reconciles
-those local learnings with the canonical catalog and the remote **Otto Root Repo**.
+those local learnings with the canonical catalog and the remote **Otto root**
+(`/otto-root`).
 
 ## When to run
 - After the synthesized adapter worked against a new stack and you refined its practices.
@@ -28,8 +29,9 @@ those local learnings with the canonical catalog and the remote **Otto Root Repo
    node tools/sync-kb.js --promote
    ```
    (add `--keep-local` to leave the overlay intact)
-3. **Push upstream** to the remote Otto Root Repo (this is the only step that
-   touches git — run it only when you want to sync):
+3. **Push upstream** to the remote Otto root (`/otto-root`) publishes the framework git
+   repo. Do not run it. Show this command for the user to run in their own
+   terminal (constraint #16):
    ```bash
    node tools/sync-kb.js --push -m "kb: <what you learned>"
    ```
@@ -40,6 +42,6 @@ those local learnings with the canonical catalog and the remote **Otto Root Repo
 - `root/knowledge/catalog.local.json` — cleared of promoted entries
 
 ## Constraints
-Apply `root/docs/OTTO_CONSTRAINTS.md`. Never auto-commit or push without intent:
-`--push` is explicit. Keep detector `tech` ids, catalog `id`s, and practices keys
-aligned so the synthesized adapter keeps resolving them.
+Apply `root/docs/OTTO_CONSTRAINTS.md`. Never execute `--push` or any `git push`.
+Show that command for the user's terminal. Keep detector `tech` ids, catalog `id`s,
+and practices keys aligned so the synthesized adapter keeps resolving them.

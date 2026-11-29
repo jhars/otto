@@ -1,5 +1,5 @@
 {
-  "_description": "Optional packages that can be added to GMF boilerplate apps. The gmf-init script uses this to offer add-ons during setup.",
+  "_description": "Optional packages that can be added to GMF boilerplate apps during project setup.",
   "auth-cognito": {
     "label": "AWS Cognito Authentication",
     "description": "Full user management with OAuth, MFA, and pre-built UI components",

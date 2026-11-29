@@ -1,5 +1,5 @@
 ---
-description: Detect the project tech stack from role slots and refresh otto.config.json
+description: {{DESCRIPTION}}
 ---
 
 # otto-detect
@@ -21,17 +21,24 @@ otto project, and report (or write) the resulting stack profile.
    - per-app purpose and relationships (`serves` / `consumes` / `sibling` / `persists-to`)
    - per-app `database` when a data layer lives in that project folder
    - `networkArchitecture` — communication summary, example API requests, Mermaid diagram
+   - `devops` — the attempt to define **hosting and network infrastructure**
+     (VPC, compute, ingress, DNS, managed data, IaC). This is not the
+     app-to-app diagram. `defined: false` means no hosting shape was recognized.
 2. Summarize the **full** inventory for the user (every app, its stack-app role,
-   what it is for, how it connects, and the network diagram). Ask whether to persist.
+   what it is for, how it connects, the network diagram, and whether DevOps
+   was defined). Ask whether to persist.
 3. If the user wants the config written/refreshed, call `otto_write_config`:
-   - default merge preserves user-declared `activePattern` / `roles` / `stackCode`
+   - default merge preserves user-declared `activePattern` / `roles` / `stackCode` / `infrastructure`
      and user-authored purpose/relationships on existing `apps`
+   - `devops` is refreshed from the latest detection
    - pass `{ force: true }` only when the user explicitly asks to overwrite
 4. Optionally call `otto_describe_stack` afterward to confirm the `applications`
    inventory + constraints + aliases.
 5. `otto_write_config` also refreshes **application pointer commands**: one
    `/<folder-name>` command per app in `server/`, `client/`, and `webApps/`
-   (especially when a slot has more than one app). Confirm those files landed in
+   (especially when a slot has more than one app). It also refreshes
+   **user-type commands** (`/otto-usertype-<CallName> (<Kind>)`) from
+   `otto.local/information/user-types/`. Confirm those files landed in
    `.cursor/commands/`.
 
 ## Notes

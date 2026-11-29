@@ -28,6 +28,7 @@ const BASE_IGNORE = [
   '.DS_Store',
   'coverage/',
   '.otto/events.log',
+  '.otto/command-allow.json',
 ];
 
 function gitInit(dir) {
@@ -154,6 +155,7 @@ export function applyGitMode(projectDir, mode, appDirs = [], opts = {}) {
       '',
       '.DS_Store',
       '.otto/events.log',
+      '.otto/command-allow.json',
     ];
     writeIgnore(projectDir, rootIgnore);
     notes.push('per-app: each app directory is its own git repo.');
@@ -178,6 +180,7 @@ export function applyGitMode(projectDir, mode, appDirs = [], opts = {}) {
       '',
       '.DS_Store',
       '.otto/events.log',
+      '.otto/command-allow.json',
     ];
     writeIgnore(projectDir, rootIgnore);
     notes.push('linked: each app is a pre-existing repo attached in place; it keeps its own git.');

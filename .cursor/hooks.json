@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "'/Users/newmac/.nvm/versions/node/v22.16.0/bin/node' '/Users/newmac/dev/otto/root/hooks/block-remote-git-publish.js'",
+        "failClosed": true
+      }
+    ]
+  }
+}

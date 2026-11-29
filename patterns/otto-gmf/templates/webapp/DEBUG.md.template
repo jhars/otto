@@ -41,7 +41,7 @@ Available in "Terminal > Run Task..." (Cmd+Shift+P):
 
 Kill all webapp ports (3000 down to 2990):
 ```bash
-bash resources/gql-mcp-fullstack-code-designer/scripts/kill-webapp-ports.sh
+bash patterns/otto-gmf/scripts/kill-webapp-ports.sh
 ```
 
 Kill specific port:

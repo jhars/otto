@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "otto-scope feedback loop. Real, measured durations for scoped tasks/processes, captured by /otto-scope-tracker-start and /otto-scope-tracker-stop. Loosely defined: fields may be added over time. This file lives in the otto root directory and aggregates across every otto project on this machine, so /otto-scope can calibrate future estimates against actuals.",
+    "description": "otto-scope feedback loop. Real, measured durations for scoped tasks/processes, captured by /otto-scope-tracker-start and /otto-scope-tracker-stop. Loosely defined: fields may be added over time. This file lives in the otto root directory and aggregates across every otto project on this machine, so /otto-scope can calibrate future estimates against actuals. /otto-estimate also reads completed entries when reconstructing hours already worked and when calibrating agent-plus-developer collaboration ranges.",
     "version": "0.1.0",
     "durationUnit": "minutes",
     "location": "<otto-root>/scope-tracker/scope-index.json",

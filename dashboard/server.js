@@ -9,6 +9,10 @@
  *   GET /api/status        on/off/connected per app (TCP for local ports, HTTP for remote)
  *   GET /api/logs          SSE stream tailing <repo>/.otto/events.log
  *   GET /api/transactions  placeholder data-transaction feed
+ *   GET /api/design        Figma link status (no token)
+ *   POST /api/design/cloud save token + Figma URL
+ *   POST /api/design/local save local design-file label/path
+ *   POST /api/design/test  token check and optional file metadata fetch
  *
  * Launch via `otto dashboard` (cli/commands/dashboard.js) or directly:
  *   node dashboard/server.js [repoRoot] [--port 4599]
@@ -19,6 +23,7 @@ import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { designStatus, saveCloudLink, saveLocalLink, testDesignConnection } from '../root/engine/src/design/status.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -294,18 +299,47 @@ function serveStatic(res, urlPath) {
   fs.createReadStream(filePath).pipe(res);
 }
 
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw) return resolve({});
+      try { resolve(JSON.parse(raw)); } catch (e) { reject(e); }
+    });
+    req.on('error', reject);
+  });
+}
+
+function configForDesign(repoRoot) {
+  const raw = readJSON(path.join(repoRoot, 'otto.config.json'), {});
+  const patternId = raw.activePattern || raw.activeBranch || null;
+  let patternMeta = null;
+  if (patternId && patternId !== 'synthesized') {
+    const bc = readJSON(path.join(OTTO_HOME, 'patterns', patternId, 'pattern.config.json'), null);
+    if (bc && bc.stack) patternMeta = { stack: bc.stack };
+  }
+  const roles = {};
+  for (const [role, rel] of Object.entries(raw.roles || {})) {
+    if (typeof rel === 'string') roles[role] = path.isAbsolute(rel) ? rel : path.join(repoRoot, rel);
+  }
+  return { ...raw, repoRoot, patternMeta, roles, activePattern: patternId };
+}
+
 export function createDashboardServer(repoRoot) {
   return http.createServer(async (req, res) => {
     const url = req.url || '/';
+    const pathname = url.split('?')[0];
     try {
-      if (url === '/api/system') return sendJSON(res, buildSystem(repoRoot));
-      if (url === '/api/status') {
+      if (pathname === '/api/system') return sendJSON(res, buildSystem(repoRoot));
+      if (pathname === '/api/status') {
         const system = buildSystem(repoRoot);
         const statuses = await Promise.all(system.apps.map(probeApp));
         return sendJSON(res, { at: new Date().toISOString(), statuses });
       }
-      if (url.startsWith('/api/logs')) return streamLogs(repoRoot, req, res);
-      if (url === '/api/transactions') {
+      if (pathname.startsWith('/api/logs')) return streamLogs(repoRoot, req, res);
+      if (pathname === '/api/transactions') {
         // Placeholder feed (real data-transaction capture is future work).
         return sendJSON(res, {
           at: new Date().toISOString(),
@@ -313,6 +347,24 @@ export function createDashboardServer(repoRoot) {
           note: 'Data-transaction capture is not implemented yet.',
           transactions: [],
         });
+      }
+      if (pathname === '/api/design' && req.method === 'GET') {
+        return sendJSON(res, designStatus(repoRoot, configForDesign(repoRoot)));
+      }
+      if (pathname === '/api/design/cloud' && req.method === 'POST') {
+        const body = await readBody(req);
+        const saved = saveCloudLink(repoRoot, body);
+        return sendJSON(res, { ...saved, status: designStatus(repoRoot, configForDesign(repoRoot)) });
+      }
+      if (pathname === '/api/design/local' && req.method === 'POST') {
+        const body = await readBody(req);
+        const local = saveLocalLink(repoRoot, body);
+        return sendJSON(res, { local, status: designStatus(repoRoot, configForDesign(repoRoot)) });
+      }
+      if (pathname === '/api/design/test' && req.method === 'POST') {
+        const body = await readBody(req);
+        const test = await testDesignConnection(repoRoot, body);
+        return sendJSON(res, { test, status: designStatus(repoRoot, configForDesign(repoRoot)) });
       }
       return serveStatic(res, url);
     } catch (e) {

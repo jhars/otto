@@ -52,7 +52,8 @@ export const ADAPTER_OPTIONAL_METHODS = [
   'generatePartial', // (ctx, parts[]) => GenerateResult
   'runCodegen', // (ctx, targets[]) => { commands[], notes[] }
   'preflight', // (ctx, scope) => { checks[], notes[] }
-  'design', // (ctx, options) => GenerateResult  (design -> code)
+  'design', // (ctx, options) => GenerateResult | { fallThrough: true }  (design -> code)
+  'codeToDesign', // (ctx, options) => { components, notes } | { fallThrough: true }
   'onFeatureStart', // (ctx) => void  (e.g. git checks)
 ];
 

@@ -111,3 +111,10 @@ main.view[hidden] { display: none; }
 .footer { padding: 8px 16px; border-top: 1px solid var(--border); color: var(--muted); display: flex; gap: 8px; align-items: center; }
 #conn-state.ok { color: var(--on); }
 #conn-state.bad { color: var(--off); }
+
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+.form input { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.form-actions { display: flex; gap: 8px; }
+.support-row { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.file-list { margin: 8px 0 0; padding-left: 16px; }

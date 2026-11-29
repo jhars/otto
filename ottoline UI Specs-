@@ -1,0 +1,6 @@
+ottoline UI Specs-
+
+One column per application, all of will live in /server, /client or /webApp folders
+Each column has vertically stacked windows
+Bottom Window = Terminal
+

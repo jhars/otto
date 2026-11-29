@@ -53,7 +53,8 @@
             }
           }
         },
-        "networkArchitecture": { "$ref": "#/definitions/networkArchitecture" }
+        "networkArchitecture": { "$ref": "#/definitions/networkArchitecture" },
+        "devops": { "$ref": "#/definitions/devops" }
       }
     },
     "_detector": {
@@ -188,6 +189,14 @@
       "$ref": "#/definitions/networkArchitecture",
       "description": "Tech stack network architecture summary: how each application communicates, example API requests, and a Mermaid diagram of the interfaces."
     },
+    "infrastructure": {
+      "$ref": "#/definitions/infrastructure",
+      "description": "Hosting choice recorded by otto init: integrate existing infrastructure, copy the standardized AWS blueprint, or decide later. Detection does not overwrite this."
+    },
+    "devops": {
+      "$ref": "#/definitions/devops",
+      "description": "Hosting and network infrastructure definition produced by otto detect. Refreshed on detect --write. Distinct from networkArchitecture (how apps talk) and from /otto-devOps (deploying a build)."
+    },
     "env": {
       "type": "object",
       "description": "Extra ${VAR} substitutions available when resolving this config.",
@@ -239,6 +248,46 @@
           "items": { "$ref": "#/definitions/appRelationship" }
         },
         "pkgName": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "infrastructure": {
+      "type": "object",
+      "description": "Init-time hosting choice.",
+      "properties": {
+        "intent": { "type": "string", "enum": ["existing", "standard-aws", "later"] },
+        "provider": { "type": "string", "description": "Cloud provider when Otto is setting infrastructure up. AWS is the only devops target at root." },
+        "blueprint": { "type": "string", "description": "Standard blueprint id, e.g. option-b." },
+        "dir": { "type": "string", "description": "Repo-relative IaC directory, usually infra/." },
+        "path": { "type": "string", "description": "Existing infrastructure location. Absolute when it lives outside the project." },
+        "note": { "type": "string", "description": "Short description of pre-existing hosting." }
+      },
+      "additionalProperties": true
+    },
+    "devops": {
+      "type": "object",
+      "description": "Attempted definition of hosting and network infrastructure.",
+      "properties": {
+        "defined": { "type": "boolean" },
+        "provider": { "type": ["string", "null"] },
+        "blueprint": { "type": ["string", "null"] },
+        "summary": { "type": "string" },
+        "confidence": { "type": "number" },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "layer": { "type": "string" },
+              "tech": { "type": "string" },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "dirs": { "type": "array", "items": { "type": "string" } },
         "note": { "type": "string" }
       },
       "additionalProperties": true

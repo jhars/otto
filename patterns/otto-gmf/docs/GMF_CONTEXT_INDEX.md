@@ -2,7 +2,7 @@
 
 This index maps GMF commands to their relevant documentation, ensuring all changes pass through the "filter" of accumulated project knowledge.
 
-**Last Updated:** January 7, 2026 (Reorganized GMF docs/scripts/commands into gql-mcp-fullstack-code-designer extension)
+**Last Updated:** November 1, 2026 (GMF docs, scripts, and commands live in patterns/otto-gmf and load only for the otto-gmf pattern)
 
 ---
 
@@ -170,7 +170,6 @@ Use when modifying the GMF tool system itself.
 | CRITICAL  | `PREFLIGHT_CHECK_LEARNINGS.md`              | Existing preflight patterns                    |
 | CRITICAL  | `DATABASE_ADAPTERS.md`                      | Database abstraction layer                     |
 | HIGH      | `REMOTE_LOGS_STRATEGY_JH.md`                | GMF debug extension documentation              |
-| HIGH      | `SCRAPER_DATA_NORMALIZATION.md`             | Data scraper normalization standards           |
 | REFERENCE | `resources/docs/README.md`                  | Documentation structure                        |
 
 **Pre-Tooling Checklist:**
@@ -460,7 +459,6 @@ Use when creating NEW feature code within an existing webApp.
 | CRITICAL  | `GMF_FULLSTACK_WORKFLOW.md`      | Data pipeline patterns (same as mobile)                              |
 | HIGH      | `CENTRALIZED_TYPE_SYSTEM.md`     | Type generation for web                                              |
 | HIGH      | `GMF_CODING_VOCABULARY.md`       | Code quality terminology                                             |
-| HIGH      | `SCRAPER_DATA_NORMALIZATION.md`  | _If building data scrapers or processing scraped data_               |
 | REFERENCE | `LAX_DB_RELATIONSHIP_DIAGRAM.md` | Data relationships if querying new entities                          |
 
 **Pre-Build Checklist:**
@@ -471,7 +469,7 @@ Use when creating NEW feature code within an existing webApp.
 - [ ] **Yellow flag check:** If the plan requires new server-side code, ask: "Does this need DB access, or can the webApp handle it locally?" (see `GMF_WEBAPP_ARCHITECTURE.md → Application Communication Boundaries`)
 - [ ] If server changes ARE needed, ensure they go in the webApp's own domain directory (`server/.../graphql/{AppName}/`)
 - [ ] Run codegen before starting if schema changed
-- [ ] If building a scraper, follow SCRAPER_DATA_NORMALIZATION.md standards
+- [ ] If building a scraper, follow your project's data-normalization standards in `otto.local/` (see `OTTO_LOCAL_HANDOFF.md`)
 
 ---
 
@@ -484,7 +482,6 @@ Use when UPDATING existing feature code within a webApp.
 | CRITICAL  | `GMF_WEBAPP_ARCHITECTURE.md`    | WebApp conventions, **communication boundaries**  |
 | HIGH      | `GMF_FULLSTACK_WORKFLOW.md`     | Data pipeline patterns                            |
 | HIGH      | `GMF_CODING_VOCABULARY.md`      | Code quality terminology                          |
-| HIGH      | `SCRAPER_DATA_NORMALIZATION.md` | _If updating scrapers or scraper data processing_ |
 | REFERENCE | `CENTRALIZED_TYPE_SYSTEM.md`    | Type updates if schema changed                    |
 
 **Pre-Update Checklist:**
@@ -496,7 +493,7 @@ Use when UPDATING existing feature code within a webApp.
 - [ ] Check if GraphQL schema changes needed
 - [ ] Run codegen if types are out of date
 - [ ] Present change summary before implementing
-- [ ] If updating a scraper, verify compliance with SCRAPER_DATA_NORMALIZATION.md
+- [ ] If updating a scraper, verify compliance with your project's data-normalization standards in `otto.local/` (see `OTTO_LOCAL_HANDOFF.md`)
 
 ---
 
@@ -631,7 +628,7 @@ This is a **lightweight utility command** — it does not require loading specif
 | `DATABASE_ADAPTERS.md`                        | Database connection, adapters, status detection                                                                     | /gmf-migrate-approve, /gmf-preflight-check                                                |
 | `FIGMA_EXPORT_LEARNINGS.md`                   | Figma integration patterns                                                                                          | /gmf-design, /gmf-client-new, /gmf-client-ui-update                                       |
 | `CLIENT_DATA_CLEANERS_JH.md`                  | Simulator/emulator cleanup                                                                                          | /gmf-preflight-check                                                                      |
-| `GMF_CODING_VOCABULARY.md`                    | Code quality terminology (code smell, code design pattern, elegant solution, data-pipeline, architectural elegance) | All commands — pattern recognition is a core GMF capability                               |
+| `GMF_CODING_VOCABULARY.md`                    | Code quality terminology (code smell, code design pattern, elegant code, elegant solution, data-pipeline, architectural elegance). Examples also log at `root/knowledge/elegant-code.md` via `/otto-elegant`. | All commands — pattern recognition is a core GMF capability                               |
 | `GMF_FRAMEWORK_SPECS.md`                      | Full-stack architecture, tech stack, PostgreSQL + Sequelize database layer, database options, add-ons roadmap       | /gmf-plan, /gmf-tooling, /gmf-server-new, /gmf-migrate-approve, All commands              |
 | `CENTRALIZED_TYPE_SYSTEM.md`                  | Type codegen configuration, centralized vs client-only vs server-only types                                         | /gmf-client-new, /gmf-server-new, /gmf-client-chore, /gmf-fullstack, /gmf-fullstack-chore |
 | `GMF_FULLSTACK_WORKFLOW.md`                   | Complete 7-step server-to-client feature workflow                                                                   | /gmf-fullstack, /gmf-fullstack-chore, /gmf-plan                                           |
@@ -642,7 +639,6 @@ This is a **lightweight utility command** — it does not require loading specif
 | `CLIENT_STYLE_RULES_TABLE.md`                 | Style placement rules for RN components (conditional: only when creating/updating styled components)                | Any command creating/updating RN components with styles                                   |
 | `GMF_STYLE_ARCHITECTURE.md`                   | Universal GMF style system patterns, token hierarchy, import conventions                                            | /gmf-client-new, /gmf-client-chore, /gmf-design, /gmf-reorganize                          |
 | `STYLE_MAP.md`                                | Project-specific style file inventory, token usage quick reference                                                   | /gmf-client-new, /gmf-client-chore, /gmf-client-ui-update                                 |
-| `SCRAPER_DATA_NORMALIZATION.md`               | Web scraper data normalization standards, cross-league stat mapping, TypeScript interfaces                          | /gmf-tooling, /gmf-webApp-new-feature, /gmf-webApp-update-feature                         |
 | `IDE_SETTINGS_REFERENCE.md`                   | Cursor/VSCode configuration                                                                                         | Reference only                                                                            |
 | `SNAPSHOT_TEST_ANALYSIS.md`                   | Test dependency tracking                                                                                            | /gmf-debug                                                                                |
 
@@ -664,22 +660,23 @@ These constraints from project memory should ALWAYS be considered:
 
 1. **Never auto-run database operations** - Show detailed summary first, wait for explicit approval
 2. **Documentation locations**:
-   - GMF-specific docs → `resources/gql-mcp-fullstack-code-designer/docs/`
+   - GMF-specific docs → `patterns/otto-gmf/docs/`
    - App-specific docs → `resources/docs/`
-3. **Migrations via wrapper script** - Use `bash resources/gql-mcp-fullstack-code-designer/scripts/run-migration.sh` for audit logging
+3. **Migrations via wrapper script** - Use `bash patterns/otto-gmf/scripts/run-migration.sh` for audit logging
 4. **Relationship alias casing conventions** - Always follow SEQUELIZE_RELATIONSHIP_ALIAS_CONVENTIONS.md:
    - `belongsTo` → lowercase singular (`{ as: "league" }`)
    - `hasMany` → PascalCase (`{ as: "DraftPicks" }`) OR lowercase plural for core domain (`{ as: "teams" }`)
    - `hasOne` → lowercase singular or camelCase semantic (`{ as: "draft" }`, `{ as: "currentSeason" }`)
-   - Multiple FKs → `prefix_ModelName` pattern (`{ as: "attack1_PLLRosters" }`)
+   - Multiple FKs → `prefix_ModelName` pattern (`{ as: "assignee_Users" }`)
 5. **Coding vocabulary** - Understand and apply terms from GMF_CODING_VOCABULARY.md:
    - **Code Smell**: Surface indication of deeper problems; should be refactored
    - **Code Design Pattern**: Reusable solutions to recurring problems; recognize and follow existing patterns in the codebase
    - **Elegant Solution**: Clear, simple, type-safe, maintainable code that leverages language/framework features
    - **Unelegant Suggestion**: Solutions that work but introduce complexity, bypass type safety, or create technical debt
+   - A startup confirmation may say configuration loaded. It must not print or log secret names, bucket names, or regions (E-002)
    - **Data-Pipeline**: The complete path from database → ORM → resolver → schema → codegen → query → hook → component
    - **Architectural Elegance**: System-level clarity, consistent patterns, and maintainable structure
-   - When user calls something "unelegant" or identifies a "code smell", re-evaluate to find a more elegant approach
+   - When user calls something "unelegant", "non-elegant", or identifies a "code smell", re-evaluate to find a more elegant approach, then record the example with `/otto-elegant` into `root/knowledge/elegant-code.md` and `GMF_CODING_VOCABULARY.md`
    - **Pattern Consistency**: Before implementing new code, scan existing code to identify and follow established patterns
 6. **Centralized Type System** - Types flow from GraphQL schema through codegen (see CENTRALIZED_TYPE_SYSTEM.md):
    - Schema-derived types are generated, not manually defined
@@ -717,7 +714,7 @@ These constraints from project memory should ALWAYS be considered:
 
 When creating new documentation:
 
-1. **GMF-specific docs** → Place in `resources/gql-mcp-fullstack-code-designer/docs/`
+1. **GMF-specific docs** → Place in `patterns/otto-gmf/docs/`
 2. **App-specific docs** → Place in `resources/docs/`
 3. Add entry to appropriate section in this index
 4. Specify which GMF commands should reference it

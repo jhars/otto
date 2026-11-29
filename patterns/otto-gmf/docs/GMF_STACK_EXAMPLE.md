@@ -2,6 +2,8 @@
 
 This document walks through a complete full-stack feature implementation using the GMF architecture, from server to client.
 
+> **Illustrative domain.** The entities below (`Draft`, `DraftPick`, `Player`, `Statistics`) are a sample domain used only to show the GMF server→client flow. They are not part of the `otto-gmf` stack. Your product's real models, enums, and tables live in your project's `otto.local` (see `OTTO_LOCAL_HANDOFF.md`).
+
 ---
 
 ## Overview
@@ -38,7 +40,7 @@ This document walks through a complete full-stack feature implementation using t
 ## Query Logic
 
 1. **Input**: `draftId: ID!`
-2. **Lookup** the `Draft` to get `targetLeague` (PLL/NLL/NCAA)
+2. **Lookup** the `Draft` to get its `targetLeague` (an app-defined enum; the concrete values live in the app's `otto.local`)
 3. **Find** all `DraftPicks` for this draft where `playerId IS NOT NULL` (already drafted)
 4. **Return** all `Players` where:
    - `targetLeague` matches the draft's target league

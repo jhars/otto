@@ -1,0 +1,28 @@
+{
+  "name": "schema-visualizer",
+  "version": "1.0.0",
+  "description": "Interactive force-directed graph visualization of GraphQL types, Sequelize models, and database relationships",
+  "private": true,
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "parse": "node src/parsers/parseSchema.mjs",
+    "generate": "npm run parse && npm run start"
+  },
+  "dependencies": {
+    "d3": "^7.8.5",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-force-graph-2d": "^1.25.5",
+    "react-force-graph-3d": "^1.29.0"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@vitejs/plugin-react": "^4.2.1",
+    "typescript": "^5.2.2",
+    "vite": "^5.2.0"
+  }
+}
